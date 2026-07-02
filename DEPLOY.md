@@ -61,12 +61,29 @@ Follow prompts, log in with GitHub or email. Run `npx vercel --prod` for product
 
 ## Your project repos on GitHub
 
-| Project | URL |
-|---------|-----|
-| AdaptLearn PH | https://github.com/kentsayyy/AdaptiveLearningSystem |
-| Product API | https://github.com/kentsayyy/ProductManagementSystemAPI |
-| Inventory | https://github.com/kentsayyy/InventoryManagementSystem |
-| GCash Simulator | https://github.com/kentsayyy/GcashActivity |
+| Project | GitHub URL | Status |
+|---------|------------|--------|
+| **Portfolio** | https://github.com/kentsayyy/jk-portfolio | Create repo, then push |
+| AdaptLearn PH | https://github.com/kentsayyy/AdaptiveLearningSystem | Live |
+| Product API | https://github.com/kentsayyy/ProductManagementSystemAPI | Live |
+| POS | https://github.com/kentsayyy/POSSystem | Create repo, then push |
+| Chaos Pendulum | https://github.com/kentsayyy/ChaosPendulum | Create repo, then push |
+| Inventory | https://github.com/kentsayyy/InventoryManagementSystem | Live |
+| GCash Simulator | https://github.com/kentsayyy/GcashActivity | Live |
+| Event Orchestrator | https://github.com/kentsayyy/EventOrchestrator | Create repo, then push |
+| Camera App | https://github.com/kentsayyy/CameraApp | Create repo, then push |
+
+### Quick push (after creating empty repos)
+
+```powershell
+cd "C:\Users\Jhon Kenneth\Projects\jk-portfolio"
+.\scripts\push-all-to-github.ps1
+```
+
+Create each missing repo at [github.com/new](https://github.com/new):
+- Name exactly as in the table (e.g. `jk-portfolio`, `POSSystem`)
+- **Public**
+- **Do not** add README, .gitignore, or license
 
 ---
 
