@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import type { Project } from "@/lib/projects";
 import { flagshipProjects, supportingProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm text-[#64748b] hover:text-white"
               >
-                <Github size={14} />
+                <GitHubIcon size={14} />
                 Code
               </a>
             ) : null}

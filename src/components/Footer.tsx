@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Github } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { site } from "@/lib/site";
 import { scrollToSection } from "@/lib/scroll";
 
@@ -44,7 +44,7 @@ export function Footer() {
             rel="noopener noreferrer"
             className="btn-secondary text-sm"
           >
-            <Github size={16} />
+            <GitHubIcon size={16} />
             @{site.social.githubUsername}
           </a>
         </div>

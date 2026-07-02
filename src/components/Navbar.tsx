@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Github, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { site } from "@/lib/site";
 import { scrollToSection } from "@/lib/scroll";
@@ -74,7 +75,7 @@ export function Navbar() {
             className="ml-1 rounded-md p-2 text-[#64748b] transition hover:bg-white/[0.06] hover:text-white"
             aria-label="GitHub profile"
           >
-            <Github size={18} />
+            <GitHubIcon size={18} />
           </a>
         </nav>
 
