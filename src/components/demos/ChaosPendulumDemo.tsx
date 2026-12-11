@@ -392,11 +392,11 @@ export function ChaosPendulumDemo() {
         <div className="space-y-4 text-sm text-[#94a3b8]">
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-              <p className="text-[#64748b]">Gravity</p>
+              <p className="text-[#8393ad]">Gravity</p>
               <p className="mt-1 text-xl font-medium text-white">{gravity.toFixed(1)}</p>
             </div>
             <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-              <p className="text-[#64748b]">Input</p>
+              <p className="text-[#8393ad]">Input</p>
               <p className="mt-1 text-xl font-medium text-white">{fsmState}</p>
             </div>
           </div>

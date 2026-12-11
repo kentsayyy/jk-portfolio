@@ -1,10 +1,23 @@
 "use client";
 
-import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Check, Copy, Mail, MapPin } from "lucide-react";
 import { site } from "@/lib/site";
 import { SectionHeader } from "./SectionHeader";
 
 export function Contact() {
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${site.email}`;
+    }
+  };
+
   return (
     <section id="contact" className="scroll-section">
       <div className="section-pad">
@@ -16,11 +29,17 @@ export function Contact() {
                 title="Got a project?"
                 description="Send a short note — what you're building, timeline, budget range if you have one. I usually reply within a day or two."
               />
-              <a href={`mailto:${site.email}`} className="btn-primary mt-8">
-                <Mail size={16} />
-                Email me
-                <ArrowUpRight size={14} />
-              </a>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href={`mailto:${site.email}`} className="btn-primary">
+                  <Mail size={16} />
+                  Email me
+                  <ArrowUpRight size={14} />
+                </a>
+                <button type="button" onClick={copyEmail} className="btn-secondary">
+                  {copied ? <Check size={16} className="text-[#34d399]" /> : <Copy size={16} />}
+                  <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col justify-center gap-4 p-8 md:p-10">
@@ -29,7 +48,7 @@ export function Contact() {
                   <Mail size={18} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#64748b]">Email</p>
+                  <p className="text-xs text-[#8393ad]">Email</p>
                   <a href={`mailto:${site.email}`} className="mt-0.5 block text-white hover:text-[#34d399]">
                     {site.email}
                   </a>
@@ -41,9 +60,9 @@ export function Contact() {
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#64748b]">Based in</p>
+                  <p className="text-xs text-[#8393ad]">Based in</p>
                   <p className="mt-0.5 text-white">{site.location}</p>
-                  <p className="mt-1 text-xs text-[#64748b]">Remote-friendly · PH timezone (UTC+8)</p>
+                  <p className="mt-1 text-xs text-[#8393ad]">Remote-friendly · PH timezone (UTC+8)</p>
                 </div>
               </div>
             </div>

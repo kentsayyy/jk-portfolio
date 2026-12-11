@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -21,15 +22,27 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const goTo = (id: string) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Real anchors (right-click, new tab, no-JS all work); we only intercept plain clicks for the custom scroll.
+  const onAnchor = (e: React.MouseEvent, id: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
     setOpen(false);
     scrollToSection(id);
   };
@@ -38,7 +51,7 @@ export function Navbar() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled ? "border-b border-white/[0.06] bg-[#060a12]/92 backdrop-blur-md" : "bg-transparent",
+        scrolled || open ? "border-b border-white/[0.06] bg-[#060a12]/92 backdrop-blur-md" : "bg-transparent",
       )}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5 md:px-8">
@@ -46,33 +59,34 @@ export function Navbar() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-xs font-semibold text-[#34d399]">
             JK
           </span>
-          <span className="text-sm font-medium text-white group-hover:text-[#34d399] transition-colors">
+          <span className="text-sm font-medium text-white transition-colors group-hover:text-[#34d399]">
             Kenneth Aguilar
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {links.map((link) => (
-            <button
+            <Link
               key={link.id}
-              type="button"
-              onClick={() => goTo(link.id)}
+              href={`/#${link.id}`}
+              onClick={(e) => onAnchor(e, link.id)}
+              aria-current={active === link.id ? "true" : undefined}
               className={cn(
                 "rounded-md px-3 py-2 text-sm transition",
                 active === link.id ? "bg-white/[0.06] text-white" : "text-[#94a3b8] hover:text-white",
               )}
             >
               {link.label}
-            </button>
+            </Link>
           ))}
-          <button type="button" onClick={() => goTo("contact")} className="btn-primary ml-2">
+          <Link href="/#contact" onClick={(e) => onAnchor(e, "contact")} className="btn-primary ml-2">
             Get in touch
-          </button>
+          </Link>
           <a
             href={site.social.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-1 rounded-md p-2 text-[#64748b] transition hover:bg-white/[0.06] hover:text-white"
+            className="ml-1 rounded-md p-2 text-[#8393ad] transition hover:bg-white/[0.06] hover:text-white"
             aria-label="GitHub profile"
           >
             <GitHubIcon size={18} />
@@ -81,36 +95,55 @@ export function Navbar() {
 
         <button
           type="button"
-          className="rounded-lg border border-white/10 p-2 text-white md:hidden"
+          className="rounded-lg border border-white/10 p-2.5 text-white md:hidden"
           onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-nav"
         >
           {open ? <X size={18} /> : <Menu size={18} />}
         </button>
       </div>
 
-      {open && (
-        <div className="border-t border-white/5 bg-[#060a12]/98 px-6 py-4 md:hidden">
-          <div className="flex flex-col gap-1">
-            {links.map((link) => (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => goTo(link.id)}
-                className={cn(
-                  "rounded-md py-3 text-left text-sm",
-                  active === link.id ? "text-white" : "text-[#94a3b8]",
-                )}
-              >
-                {link.label}
-              </button>
-            ))}
-            <button type="button" onClick={() => goTo("contact")} className="btn-primary mt-2 w-full">
-              Get in touch
-            </button>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="mobile-nav"
+            aria-label="Mobile"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden px-6 md:hidden"
+          >
+            <div className="flex flex-col gap-1 pb-5 pt-2">
+              {links.map((link) => (
+                <Link
+                  key={link.id}
+                  href={`/#${link.id}`}
+                  onClick={(e) => onAnchor(e, link.id)}
+                  aria-current={active === link.id ? "true" : undefined}
+                  className={cn(
+                    "rounded-md py-3.5 text-base",
+                    active === link.id ? "text-[#34d399]" : "text-[#a3b1c8]",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <Link href="/#contact" onClick={(e) => onAnchor(e, "contact")} className="btn-primary mt-2 w-full py-3">
+                Get in touch
+              </Link>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="absolute inset-x-0 bottom-0 h-px origin-left bg-[#34d399]/70"
+      />
     </header>
   );
 }

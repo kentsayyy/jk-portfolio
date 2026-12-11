@@ -1,88 +1,97 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import type { Project } from "@/lib/projects";
-import { flagshipProjects, supportingProjects } from "@/lib/projects";
+import { flagshipProjects, projects, supportingProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
-const categoryShort: Record<Project["category"], string> = {
-  "Web App": "WEB",
-  API: "API",
-  Desktop: "APP",
-  Interactive: "UI",
-  Mobile: "MOB",
-  Systems: "SYS",
-};
+type Filter = "All" | Project["category"];
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+const categories: Filter[] = [
+  "All",
+  ...(Array.from(new Set(projects.map((p) => p.category))) as Project["category"][]),
+];
+
+function ProjectCard({ project, number }: { project: Project; number: number }) {
   return (
     <motion.article
+      layout
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.4, delay: index * 0.04 }}
-      className="card-surface card-lift group flex h-full flex-col overflow-hidden"
+      transition={{ duration: 0.3 }}
+      className="card-surface card-lift group relative flex h-full flex-col overflow-hidden"
     >
-      <div className={cn("relative flex items-center justify-between bg-gradient-to-r px-5 py-4", project.accent)}>
-        <span className="font-mono text-[11px] font-medium tracking-wider text-white/70">
-          {categoryShort[project.category]}
+      <div className={cn("relative flex items-end justify-between bg-gradient-to-br px-6 pb-4 pt-6", project.accent)}>
+        <span
+          aria-hidden
+          className="font-[family-name:var(--font-instrument-serif)] text-5xl leading-none text-white/20"
+        >
+          {String(number).padStart(2, "0")}
         </span>
-        {project.demoUrl ? (
-          <Link
-            href={project.demoUrl}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/20 text-white/80 transition group-hover:bg-black/30 group-hover:text-white"
-            aria-label={`Demo: ${project.name}`}
-          >
-            <ArrowUpRight size={15} />
-          </Link>
-        ) : null}
+        <span className="rounded-full border border-white/15 bg-black/20 px-2.5 py-1 font-mono text-[11px] tracking-wide text-white/80">
+          {project.category}
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-lg font-medium text-white">{project.name}</h3>
-        <p className="mt-1 text-sm text-[#64748b]">{project.tagline}</p>
+        <h3 className="text-lg font-medium text-white">
+          {project.demoUrl ? (
+            <Link href={project.demoUrl} className="after:absolute after:inset-0 after:content-['']">
+              {project.name}
+            </Link>
+          ) : (
+            project.name
+          )}
+        </h3>
+        <p className="mt-1 text-sm text-[#8393ad]">{project.tagline}</p>
 
-        <p className="mt-4 flex-1 text-sm leading-relaxed text-[#94a3b8]">{project.story}</p>
+        <p className="mt-4 flex-1 text-sm leading-relaxed text-[#a3b1c8]">{project.story}</p>
 
         <ul className="mt-4 space-y-1 border-t border-white/[0.06] pt-4">
           {project.details.slice(0, 3).map((item) => (
-            <li key={item} className="flex gap-2 text-sm text-[#64748b]">
+            <li key={item} className="flex gap-2 text-sm text-[#8393ad]">
               <span className="text-[#34d399]">·</span>
               {item}
             </li>
           ))}
         </ul>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            {project.demoUrl ? (
-              <Link href={project.demoUrl} className="text-sm font-medium text-[#34d399] hover:text-[#6ee7b7]">
-                Live demo →
-              </Link>
-            ) : null}
-            {project.githubUrl ? (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-[#64748b] hover:text-white"
-              >
-                <GitHubIcon size={14} />
-                Code
-              </a>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {project.stack.slice(0, 3).map((tech) => (
-              <span key={tech} className="rounded-md bg-white/[0.04] px-2 py-0.5 text-[11px] text-[#64748b]">
-                {tech}
-              </span>
-            ))}
-          </div>
+        <div className="mt-5 flex flex-wrap gap-1.5">
+          {project.stack.map((tech) => (
+            <span key={tech} className="rounded-md bg-white/[0.05] px-2 py-0.5 text-xs text-[#8393ad]">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div className="relative z-10 mt-5 flex items-center gap-5">
+          {project.demoUrl ? (
+            <Link
+              href={project.demoUrl}
+              className="inline-flex items-center gap-1 text-sm font-medium text-[#34d399] hover:text-[#6ee7b7]"
+            >
+              Live demo
+              <ArrowUpRight size={14} className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          ) : null}
+          {project.githubUrl ? (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-[#8393ad] hover:text-white"
+            >
+              <GitHubIcon size={14} />
+              Code
+            </a>
+          ) : null}
         </div>
       </div>
     </motion.article>
@@ -90,29 +99,53 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 }
 
 export function Projects() {
+  const [filter, setFilter] = useState<Filter>("All");
+  const filtered = projects.filter((p) => p.category === filter);
+  const numberOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;
+
   return (
-    <section id="projects" className="scroll-section scroll-section--tall">
+    <section id="projects" className="scroll-section">
       <div className="section-pad">
         <SectionHeader
           label="Work"
           title="Projects"
-          description="Each one has a browser demo where it makes sense. The .NET apps run on my machine with SQL Server — the demos show the flow."
+          description="Each one has a browser demo where it makes sense. The .NET apps run on my machine with SQL Server, so the demos show the flow."
         />
 
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          {flagshipProjects.map((project, index) => (
-            <ProjectCard key={project.slug} project={project} index={index} />
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects by type">
+          {categories.map((cat) => (
+            <button key={cat} type="button" className="chip" aria-pressed={filter === cat} onClick={() => setFilter(cat)}>
+              {cat}
+            </button>
           ))}
         </div>
 
-        <div className="mt-14 border-t border-white/[0.06] pt-10">
-          <p className="section-label mb-6">More</p>
-          <div className="grid gap-5 md:grid-cols-2">
-            {supportingProjects.map((project, index) => (
-              <ProjectCard key={project.slug} project={project} index={index} />
-            ))}
+        {filter === "All" ? (
+          <>
+            <div className="mt-8 grid gap-5 lg:grid-cols-2">
+              {flagshipProjects.map((project) => (
+                <ProjectCard key={project.slug} project={project} number={numberOf(project.slug)} />
+              ))}
+            </div>
+
+            <div className="mt-14 border-t border-white/[0.06] pt-10">
+              <p className="section-label mb-6">More</p>
+              <div className="grid gap-5 md:grid-cols-2">
+                {supportingProjects.map((project) => (
+                  <ProjectCard key={project.slug} project={project} number={numberOf(project.slug)} />
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="mt-8 grid gap-5 md:grid-cols-2" aria-live="polite">
+            <AnimatePresence mode="popLayout">
+              {filtered.map((project) => (
+                <ProjectCard key={project.slug} project={project} number={numberOf(project.slug)} />
+              ))}
+            </AnimatePresence>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

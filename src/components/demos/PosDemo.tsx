@@ -75,7 +75,7 @@ export function PosDemo() {
 
         <div className="grid gap-0 lg:grid-cols-[1.2fr_1fr]">
           <div className="border-b border-white/8 p-4 lg:border-b-0 lg:border-r">
-            <p className="mb-3 text-sm text-[#64748b]">Products</p>
+            <p className="mb-3 text-sm text-[#8393ad]">Products</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {CATALOG.map((p) => (
                 <button
@@ -86,17 +86,17 @@ export function PosDemo() {
                 >
                   <p className="text-sm font-medium text-white">{p.name}</p>
                   <p className="mt-1 text-sm text-[#34d399]">₱{p.price}</p>
-                  <p className="text-xs text-[#64748b]">{p.stock} in stock</p>
+                  <p className="text-xs text-[#8393ad]">{p.stock} in stock</p>
                 </button>
               ))}
             </div>
           </div>
 
           <div className="flex flex-col p-4">
-            <p className="mb-3 text-sm text-[#64748b]">Cart</p>
+            <p className="mb-3 text-sm text-[#8393ad]">Cart</p>
             <div className="flex-1 space-y-2">
               {cart.length === 0 ? (
-                <p className="text-sm text-[#64748b]">No items yet.</p>
+                <p className="text-sm text-[#8393ad]">No items yet.</p>
               ) : (
                 cart.map((line) => (
                   <div
@@ -123,7 +123,7 @@ export function PosDemo() {
               >
                 Checkout
               </button>
-              <p className="mt-3 text-xs text-[#64748b]">{status}</p>
+              <p className="mt-3 text-xs text-[#8393ad]">{status}</p>
             </div>
           </div>
         </div>

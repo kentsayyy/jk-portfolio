@@ -18,8 +18,8 @@ export function Footer() {
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>
             <p className="text-sm font-medium text-white">{site.name}</p>
-            <p className="mt-1 text-sm text-[#64748b]">{site.title}</p>
-            <p className="mt-1 text-sm text-[#64748b]">{site.location}</p>
+            <p className="mt-1 text-sm text-[#8393ad]">{site.title}</p>
+            <p className="mt-1 text-sm text-[#8393ad]">{site.location}</p>
           </div>
 
           <nav className="flex flex-wrap gap-x-6 gap-y-2">
@@ -28,12 +28,12 @@ export function Footer() {
                 key={link.id}
                 type="button"
                 onClick={() => scrollToSection(link.id)}
-                className="text-sm text-[#64748b] transition hover:text-white"
+                className="text-sm text-[#8393ad] transition hover:text-white"
               >
                 {link.label}
               </button>
             ))}
-            <Link href="/demo/pos" className="text-sm text-[#64748b] transition hover:text-white">
+            <Link href="/demo/pos" className="text-sm text-[#8393ad] transition hover:text-white">
               POS demo
             </Link>
           </nav>
@@ -49,7 +49,7 @@ export function Footer() {
           </a>
         </div>
 
-        <p className="mt-8 border-t border-white/[0.05] pt-6 text-xs text-[#475569]">
+        <p className="mt-8 border-t border-white/[0.05] pt-6 text-xs text-[#6b7a93]">
           © {new Date().getFullYear()} {site.name}. Built with Next.js.
         </p>
       </div>

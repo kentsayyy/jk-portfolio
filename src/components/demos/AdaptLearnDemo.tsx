@@ -47,7 +47,7 @@ export function AdaptLearnDemo() {
               { label: "Need review (<75)", value: "14" },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
-                <p className="text-xs text-[#64748b]">{s.label}</p>
+                <p className="text-xs text-[#8393ad]">{s.label}</p>
                 <p className="mt-1 text-2xl font-medium text-white">{s.value}</p>
               </div>
             ))}
@@ -81,7 +81,7 @@ export function AdaptLearnDemo() {
         </div>
       ) : (
         <div className="rounded-xl border border-white/8 p-5">
-          <p className="text-sm text-[#64748b]">My Modules</p>
+          <p className="text-sm text-[#8393ad]">My Modules</p>
           <div className="mt-4 space-y-3">
             <div className="rounded-lg bg-white/[0.03] p-4">
               <p className="font-medium text-white">Grade 7 — Fractions</p>

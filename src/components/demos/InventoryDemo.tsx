@@ -50,7 +50,7 @@ export function InventoryDemo() {
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-white/8 p-4">
-          <p className="text-sm text-[#64748b]">On hand</p>
+          <p className="text-sm text-[#8393ad]">On hand</p>
           <div className="mt-3 space-y-2">
             {items.map((i) => (
               <button
@@ -82,7 +82,7 @@ export function InventoryDemo() {
         </div>
 
         <div className="rounded-xl border border-white/8 p-4">
-          <p className="text-sm text-[#64748b]">Transaction log</p>
+          <p className="text-sm text-[#8393ad]">Transaction log</p>
           <div className="mt-3 space-y-2 font-mono text-xs">
             {logs.map((l) => (
               <div key={l.id} className="rounded bg-black/30 px-3 py-2 text-[#94a3b8]">

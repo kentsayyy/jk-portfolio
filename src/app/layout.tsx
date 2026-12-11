@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { MotionProvider } from "@/components/MotionProvider";
 import { site } from "@/lib/site";
 
 const dmSans = DM_Sans({
@@ -17,7 +18,12 @@ const instrumentSerif = Instrument_Serif({
   weight: ["400"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#060a12",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "Kenneth Aguilar — Business systems developer",
   description: site.tagline,
   openGraph: {
@@ -36,10 +42,16 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} ${instrumentSerif.variable} h-full scroll-smooth`}>
       <body className="min-h-full text-foreground antialiased">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <div className="page-glow" aria-hidden />
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+        <div className="page-grain" aria-hidden />
+        <MotionProvider>
+          <Navbar />
+          <main id="main">{children}</main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

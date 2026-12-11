@@ -55,7 +55,7 @@ export function ProductApiDemo() {
 
       <div className="overflow-x-auto rounded-xl border border-white/8">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/8 bg-white/[0.03] text-[#64748b]">
+          <thead className="border-b border-white/8 bg-white/[0.03] text-[#8393ad]">
             <tr>
               <th className="p-3">ID</th>
               <th className="p-3">Name</th>

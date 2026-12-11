@@ -39,7 +39,7 @@ export function Services() {
                   <Icon size={18} strokeWidth={1.75} />
                 </div>
                 <h3 className="text-base font-medium text-white">{service.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#64748b]">{service.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#8393ad]">{service.description}</p>
               </motion.article>
             );
           })}

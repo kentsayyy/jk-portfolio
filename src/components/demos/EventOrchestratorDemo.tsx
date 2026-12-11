@@ -80,7 +80,7 @@ export function EventOrchestratorDemo() {
 
         <div className="mt-4 space-y-1">
           {events.length === 0 ? (
-            <p className="text-[#64748b]">No events yet — try a key or button</p>
+            <p className="text-[#8393ad]">No events yet — try a key or button</p>
           ) : (
             events.map((e) => (
               <div key={e.id} className="text-[#cbd5e1]">
