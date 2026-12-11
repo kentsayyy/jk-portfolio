@@ -137,5 +137,5 @@ body {
 }
 
 .chip[aria-pressed="true"] {
-  @apply border-[#d9f27a]/50 bg-[#d9f27a]/10 text-[#d9f27a];
+  @apply border-[#fff6c9] bg-[#fff6c9] font-medium text-[#14290f];
 }

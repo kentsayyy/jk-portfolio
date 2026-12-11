@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -28,15 +29,16 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
       transition={{ duration: 0.3 }}
       className="card-surface card-lift group relative flex h-full flex-col overflow-hidden"
     >
-      <div className={cn("relative flex items-end justify-between bg-gradient-to-br px-6 pb-4 pt-6", project.accent)}>
-        <span
-          aria-hidden
-          className="font-[family-name:var(--font-instrument-serif)] text-5xl leading-none text-white/20"
-        >
-          {String(number).padStart(2, "0")}
-        </span>
-        <span className="rounded-full border border-white/15 bg-black/20 px-2.5 py-1 font-mono text-[11px] tracking-wide text-white/80">
-          {project.category}
+      <div className={cn("relative aspect-[16/10] overflow-hidden bg-gradient-to-br", project.accent)}>
+        <Image
+          src={`/projects/${project.slug}.webp`}
+          alt={`${project.name} demo screenshot`}
+          fill
+          sizes="(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw"
+          className="object-cover object-top transition duration-500 group-hover:scale-[1.03]"
+        />
+        <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[11px] tracking-wide text-white/90 backdrop-blur-sm">
+          {String(number).padStart(2, "0")} · {project.category}
         </span>
       </div>
 
