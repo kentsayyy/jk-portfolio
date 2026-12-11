@@ -14,7 +14,7 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
       <div className="mx-auto max-w-5xl">
         <Link
           href="/#projects"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-[#8393ad] transition hover:text-white"
+          className="mb-8 inline-flex items-center gap-2 text-sm text-[#a9bb98] transition hover:text-white"
         >
           <ArrowLeft size={16} />
           Back to work
@@ -25,9 +25,9 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
           <h1 className="mt-2 font-[family-name:var(--font-instrument-serif)] text-3xl text-white md:text-4xl">
             {title}
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#94a3b8]">{subtitle}</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#c3d1b4]">{subtitle}</p>
           {note ? (
-            <p className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-sm text-[#8393ad]">
+            <p className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-sm text-[#a9bb98]">
               {note}
             </p>
           ) : null}

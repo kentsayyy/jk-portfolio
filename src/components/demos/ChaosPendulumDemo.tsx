@@ -389,14 +389,14 @@ export function ChaosPendulumDemo() {
       subtitle="Drag the rope, scroll to change gravity. Sparks when a node hits the wall."
     >
       <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
-        <div className="space-y-4 text-sm text-[#94a3b8]">
+        <div className="space-y-4 text-sm text-[#c3d1b4]">
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-              <p className="text-[#8393ad]">Gravity</p>
+              <p className="text-[#a9bb98]">Gravity</p>
               <p className="mt-1 text-xl font-medium text-white">{gravity.toFixed(1)}</p>
             </div>
             <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-              <p className="text-[#8393ad]">Input</p>
+              <p className="text-[#a9bb98]">Input</p>
               <p className="mt-1 text-xl font-medium text-white">{fsmState}</p>
             </div>
           </div>

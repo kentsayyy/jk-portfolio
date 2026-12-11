@@ -34,7 +34,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/adaptlearn",
     githubUrl: "https://github.com/kentsayyy/AdaptiveLearningSystem",
     repoPath: "source/repos/AdaptiveLearningSystem",
-    accent: "from-emerald-500/20 to-teal-600/10",
+    accent: "from-lime-300/25 to-emerald-700/25",
   },
   {
     slug: "product-management-api",
@@ -54,7 +54,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/product-api",
     githubUrl: "https://github.com/kentsayyy/ProductManagementSystemAPI",
     repoPath: "source/repos/ProductManagementSystemAPI",
-    accent: "from-sky-500/20 to-blue-600/10",
+    accent: "from-teal-300/20 to-emerald-800/30",
   },
   {
     slug: "pos-system",
@@ -74,7 +74,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/pos",
     githubUrl: "https://github.com/kentsayyy/POSSystem",
     repoPath: "source/repos/POSSystem",
-    accent: "from-amber-500/20 to-orange-600/10",
+    accent: "from-yellow-300/25 to-lime-700/25",
   },
   {
     slug: "chaos-pendulum",
@@ -94,7 +94,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/chaos-pendulum",
     githubUrl: "https://github.com/kentsayyy/ChaosPendulum",
     repoPath: "project",
-    accent: "from-violet-500/20 to-indigo-600/10",
+    accent: "from-emerald-300/20 to-green-900/40",
   },
   {
     slug: "inventory-management",
@@ -114,7 +114,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/inventory",
     githubUrl: "https://github.com/kentsayyy/InventoryManagementSystem",
     repoPath: "source/repos/InventoryManagementSystem",
-    accent: "from-cyan-500/20 to-teal-600/10",
+    accent: "from-lime-200/20 to-teal-800/30",
   },
   {
     slug: "gcash-activity",
@@ -134,7 +134,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/gcash",
     githubUrl: "https://github.com/kentsayyy/GcashActivity",
     repoPath: "source/repos/GcashActivity",
-    accent: "from-blue-500/20 to-sky-600/10",
+    accent: "from-green-300/20 to-emerald-900/35",
   },
   {
     slug: "event-orchestrator",
@@ -154,7 +154,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/event-orchestrator",
     githubUrl: "https://github.com/kentsayyy/EventOrchestrator",
     repoPath: "High Precision Event Orchestrator",
-    accent: "from-rose-500/20 to-pink-600/10",
+    accent: "from-yellow-200/20 to-green-800/35",
   },
   {
     slug: "camera-app",
@@ -174,7 +174,7 @@ export const projects: Project[] = [
     demoUrl: "/demo/camera",
     githubUrl: "https://github.com/kentsayyy/CameraApp",
     repoPath: "CameraApp",
-    accent: "from-lime-500/20 to-green-600/10",
+    accent: "from-lime-400/25 to-green-800/30",
   },
 ];
 

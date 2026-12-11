@@ -19,9 +19,9 @@ export function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
-            className="card-surface border-l-2 border-l-[#34d399]/30 p-6 md:p-8"
+            className="card-surface border-l-2 border-l-[#d9f27a]/30 p-6 md:p-8"
           >
-            <div className="space-y-5 text-[15px] leading-relaxed text-[#94a3b8]">
+            <div className="space-y-5 text-[15px] leading-relaxed text-[#c3d1b4]">
               <p>
                 I&apos;m <span className="font-medium text-white">Jhon Kenneth Aguilar</span>, based in Legazpi. I got
                 into dev through school projects that had real requirements — a POS for a store, an LMS for rural

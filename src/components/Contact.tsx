@@ -36,7 +36,7 @@ export function Contact() {
                   <ArrowUpRight size={14} />
                 </a>
                 <button type="button" onClick={copyEmail} className="btn-secondary">
-                  {copied ? <Check size={16} className="text-[#34d399]" /> : <Copy size={16} />}
+                  {copied ? <Check size={16} className="text-[#d9f27a]" /> : <Copy size={16} />}
                   <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
                 </button>
               </div>
@@ -44,12 +44,12 @@ export function Contact() {
 
             <div className="flex flex-col justify-center gap-4 p-8 md:p-10">
               <div className="flex items-start gap-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-                <div className="rounded-lg bg-[#34d399]/10 p-2.5 text-[#34d399]">
+                <div className="rounded-lg bg-[#d9f27a]/10 p-2.5 text-[#d9f27a]">
                   <Mail size={18} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#8393ad]">Email</p>
-                  <a href={`mailto:${site.email}`} className="mt-0.5 block text-white hover:text-[#34d399]">
+                  <p className="text-xs text-[#a9bb98]">Email</p>
+                  <a href={`mailto:${site.email}`} className="mt-0.5 block text-white hover:text-[#d9f27a]">
                     {site.email}
                   </a>
                 </div>
@@ -60,9 +60,9 @@ export function Contact() {
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#8393ad]">Based in</p>
+                  <p className="text-xs text-[#a9bb98]">Based in</p>
                   <p className="mt-0.5 text-white">{site.location}</p>
-                  <p className="mt-1 text-xs text-[#8393ad]">Remote-friendly · PH timezone (UTC+8)</p>
+                  <p className="mt-1 text-xs text-[#a9bb98]">Remote-friendly · PH timezone (UTC+8)</p>
                 </div>
               </div>
             </div>

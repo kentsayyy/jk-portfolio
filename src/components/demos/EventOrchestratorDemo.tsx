@@ -54,7 +54,7 @@ export function EventOrchestratorDemo() {
       note="The real project runs in the terminal with Rich at 60fps, asyncio timers, and thread-safe state."
     >
       <div className="rounded-xl border border-white/8 bg-black/50 p-4 font-mono text-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3 text-[#94a3b8]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3 text-[#c3d1b4]">
           <span>Heartbeat ticks: {heartbeat}</span>
           <button
             type="button"
@@ -80,10 +80,10 @@ export function EventOrchestratorDemo() {
 
         <div className="mt-4 space-y-1">
           {events.length === 0 ? (
-            <p className="text-[#8393ad]">No events yet — try a key or button</p>
+            <p className="text-[#a9bb98]">No events yet — try a key or button</p>
           ) : (
             events.map((e) => (
-              <div key={e.id} className="text-[#cbd5e1]">
+              <div key={e.id} className="text-[#dfe8d2]">
                 <span className="text-rose-300">[{e.priority}]</span> key={e.key} @ {e.ms}ms
               </div>
             ))

@@ -35,11 +35,11 @@ export function Services() {
                 transition={{ duration: 0.35, delay: index * 0.04 }}
                 className="card-surface card-lift p-5"
               >
-                <div className="mb-4 inline-flex rounded-lg bg-[#34d399]/10 p-2.5 text-[#34d399]">
+                <div className="mb-4 inline-flex rounded-lg bg-[#d9f27a]/10 p-2.5 text-[#d9f27a]">
                   <Icon size={18} strokeWidth={1.75} />
                 </div>
                 <h3 className="text-base font-medium text-white">{service.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#8393ad]">{service.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#a9bb98]">{service.description}</p>
               </motion.article>
             );
           })}

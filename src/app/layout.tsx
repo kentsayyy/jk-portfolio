@@ -3,6 +3,7 @@ import { DM_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { GrassField } from "@/components/GrassField";
 import { MotionProvider } from "@/components/MotionProvider";
 import { site } from "@/lib/site";
 
@@ -19,7 +20,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#060a12",
+  themeColor: "#0b1a0e",
 };
 
 export const metadata: Metadata = {
@@ -45,8 +46,8 @@ export default function RootLayout({
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <div className="page-glow" aria-hidden />
-        <div className="page-grain" aria-hidden />
+        <GrassField />
+        <div className="grass-scrim" aria-hidden />
         <MotionProvider>
           <Navbar />
           <main id="main">{children}</main>

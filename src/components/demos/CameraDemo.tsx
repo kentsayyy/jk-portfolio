@@ -61,11 +61,11 @@ export function CameraDemo() {
           )}
         </div>
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-[#94a3b8]">{status}</p>
+          <p className="text-sm text-[#c3d1b4]">{status}</p>
           <button
             type="button"
             onClick={startCamera}
-            className="rounded-lg bg-[#34d399] py-2.5 text-sm font-medium text-[#052e1d]"
+            className="rounded-lg bg-[#d9f27a] py-2.5 text-sm font-medium text-[#14290f]"
           >
             Start camera
           </button>

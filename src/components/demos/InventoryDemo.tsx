@@ -50,7 +50,7 @@ export function InventoryDemo() {
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-white/8 p-4">
-          <p className="text-sm text-[#8393ad]">On hand</p>
+          <p className="text-sm text-[#a9bb98]">On hand</p>
           <div className="mt-3 space-y-2">
             {items.map((i) => (
               <button
@@ -58,7 +58,7 @@ export function InventoryDemo() {
                 type="button"
                 onClick={() => setSelected(i.id)}
                 className={`flex w-full justify-between rounded-lg px-3 py-2 text-sm ${
-                  selected === i.id ? "bg-cyan-500/15 text-white" : "bg-white/[0.02] text-[#94a3b8]"
+                  selected === i.id ? "bg-cyan-500/15 text-white" : "bg-white/[0.02] text-[#c3d1b4]"
                 }`}
               >
                 <span>{i.name}</span>
@@ -82,10 +82,10 @@ export function InventoryDemo() {
         </div>
 
         <div className="rounded-xl border border-white/8 p-4">
-          <p className="text-sm text-[#8393ad]">Transaction log</p>
+          <p className="text-sm text-[#a9bb98]">Transaction log</p>
           <div className="mt-3 space-y-2 font-mono text-xs">
             {logs.map((l) => (
-              <div key={l.id} className="rounded bg-black/30 px-3 py-2 text-[#94a3b8]">
+              <div key={l.id} className="rounded bg-black/30 px-3 py-2 text-[#c3d1b4]">
                 [{l.time}] {l.action} · {l.item} · {l.delta > 0 ? `+${l.delta}` : l.delta}
               </div>
             ))}

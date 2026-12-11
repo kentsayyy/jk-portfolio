@@ -50,14 +50,14 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
             project.name
           )}
         </h3>
-        <p className="mt-1 text-sm text-[#8393ad]">{project.tagline}</p>
+        <p className="mt-1 text-sm text-[#a9bb98]">{project.tagline}</p>
 
-        <p className="mt-4 flex-1 text-sm leading-relaxed text-[#a3b1c8]">{project.story}</p>
+        <p className="mt-4 flex-1 text-sm leading-relaxed text-[#c8d6b8]">{project.story}</p>
 
         <ul className="mt-4 space-y-1 border-t border-white/[0.06] pt-4">
           {project.details.slice(0, 3).map((item) => (
-            <li key={item} className="flex gap-2 text-sm text-[#8393ad]">
-              <span className="text-[#34d399]">·</span>
+            <li key={item} className="flex gap-2 text-sm text-[#a9bb98]">
+              <span className="text-[#d9f27a]">·</span>
               {item}
             </li>
           ))}
@@ -65,7 +65,7 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
 
         <div className="mt-5 flex flex-wrap gap-1.5">
           {project.stack.map((tech) => (
-            <span key={tech} className="rounded-md bg-white/[0.05] px-2 py-0.5 text-xs text-[#8393ad]">
+            <span key={tech} className="rounded-md bg-white/[0.05] px-2 py-0.5 text-xs text-[#a9bb98]">
               {tech}
             </span>
           ))}
@@ -75,7 +75,7 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
           {project.demoUrl ? (
             <Link
               href={project.demoUrl}
-              className="inline-flex items-center gap-1 text-sm font-medium text-[#34d399] hover:text-[#6ee7b7]"
+              className="inline-flex items-center gap-1 text-sm font-medium text-[#d9f27a] hover:text-[#eaffa0]"
             >
               Live demo
               <ArrowUpRight size={14} className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -86,7 +86,7 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-[#8393ad] hover:text-white"
+              className="inline-flex items-center gap-1.5 text-sm text-[#a9bb98] hover:text-white"
             >
               <GitHubIcon size={14} />
               Code

@@ -49,13 +49,13 @@ export function ProductApiDemo() {
       subtitle="Simulates the REST endpoints — same shapes as the real ASP.NET controllers."
       note="Production API uses EF Core + SQL Server. Swagger lives at /swagger when you run the project locally."
     >
-      <div className="mb-4 rounded-xl border border-white/8 bg-black/30 p-3 font-mono text-xs text-[#86efac]">
+      <div className="mb-4 rounded-xl border border-white/8 bg-black/30 p-3 font-mono text-xs text-[#c8e86a]">
         {log}
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-white/8">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/8 bg-white/[0.03] text-[#8393ad]">
+          <thead className="border-b border-white/8 bg-white/[0.03] text-[#a9bb98]">
             <tr>
               <th className="p-3">ID</th>
               <th className="p-3">Name</th>
@@ -66,7 +66,7 @@ export function ProductApiDemo() {
           </thead>
           <tbody>
             {products.map((p) => (
-              <tr key={p.id} className="border-b border-white/5 text-[#cbd5e1]">
+              <tr key={p.id} className="border-b border-white/5 text-[#dfe8d2]">
                 <td className="p-3">{p.id}</td>
                 <td className="p-3">{p.name}</td>
                 <td className="p-3">₱{p.price.toFixed(2)}</td>

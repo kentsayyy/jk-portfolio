@@ -7,7 +7,7 @@ type SectionHeaderProps = {
 
 export function SectionHeader({ label, title, description, className }: SectionHeaderProps) {
   return (
-    <div data-section-anchor className={className}>
+    <div data-section-anchor className={`text-lift ${className ?? ""}`}>
       {label ? (
         <p data-section-label className="section-label">
           {label}
@@ -17,7 +17,7 @@ export function SectionHeader({ label, title, description, className }: SectionH
         {title}
       </h2>
       {description ? (
-        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#94a3b8]">{description}</p>
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#dfe8d2]">{description}</p>
       ) : null}
     </div>
   );

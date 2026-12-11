@@ -13,13 +13,13 @@ const footerLinks = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.06] bg-[#050810]">
+    <footer className="border-t border-white/[0.06] bg-[#08140a]">
       <div className="section-pad py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>
             <p className="text-sm font-medium text-white">{site.name}</p>
-            <p className="mt-1 text-sm text-[#8393ad]">{site.title}</p>
-            <p className="mt-1 text-sm text-[#8393ad]">{site.location}</p>
+            <p className="mt-1 text-sm text-[#a9bb98]">{site.title}</p>
+            <p className="mt-1 text-sm text-[#a9bb98]">{site.location}</p>
           </div>
 
           <nav className="flex flex-wrap gap-x-6 gap-y-2">
@@ -28,12 +28,12 @@ export function Footer() {
                 key={link.id}
                 type="button"
                 onClick={() => scrollToSection(link.id)}
-                className="text-sm text-[#8393ad] transition hover:text-white"
+                className="text-sm text-[#a9bb98] transition hover:text-white"
               >
                 {link.label}
               </button>
             ))}
-            <Link href="/demo/pos" className="text-sm text-[#8393ad] transition hover:text-white">
+            <Link href="/demo/pos" className="text-sm text-[#a9bb98] transition hover:text-white">
               POS demo
             </Link>
           </nav>
@@ -49,7 +49,7 @@ export function Footer() {
           </a>
         </div>
 
-        <p className="mt-8 border-t border-white/[0.05] pt-6 text-xs text-[#6b7a93]">
+        <p className="mt-8 border-t border-white/[0.05] pt-6 text-xs text-[#8fa07f]">
           © {new Date().getFullYear()} {site.name}. Built with Next.js.
         </p>
       </div>
