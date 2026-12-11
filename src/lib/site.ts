@@ -1,8 +1,9 @@
 export const site = {
   name: "Jhon Kenneth Aguilar",
-  title: "Business systems developer",
+  title: "Full-stack developer",
   tagline:
-    "I build POS, inventory, and admin software for small shops and schools around Bicol. Mostly .NET and SQL Server — sometimes mobile when the project needs it.",
+    "IT student in Legazpi City. I build POS, inventory, school, and API projects with .NET and SQL Server, plus Next.js and hybrid mobile when the project needs it. Looking for a junior full-stack role.",
+  cv: "/Kenneth-Aguilar-CV.pdf",
   email: "kennethaguilar436@gmail.com",
   location: "Legazpi City, Philippines",
   availability: "Open to junior roles and freelance",

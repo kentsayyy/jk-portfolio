@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download, Mail, MapPin } from "lucide-react";
 import { site } from "@/lib/site";
 import { SectionHeader } from "./SectionHeader";
 
@@ -27,14 +27,18 @@ export function Contact() {
               <SectionHeader
                 tone="light"
                 label="Contact"
-                title="Got a project?"
-                description="Send a short note — what you're building, timeline, budget range if you have one. I usually reply within a day or two."
+                title="Hiring or got a project?"
+                description="Send a short note: the role or project, and your timeline. I usually reply within a day or two."
               />
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href={`mailto:${site.email}`} className="btn-primary">
                   <Mail size={16} />
                   Email me
                   <ArrowUpRight size={14} />
+                </a>
+                <a href={site.cv} download className="btn-secondary">
+                  <Download size={16} />
+                  Download CV
                 </a>
                 <button type="button" onClick={copyEmail} className="btn-secondary">
                   {copied ? <Check size={16} className="text-[#d9f27a]" /> : <Copy size={16} />}

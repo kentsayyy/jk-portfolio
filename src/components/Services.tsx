@@ -19,8 +19,8 @@ export function Services() {
       <div className="section-pad">
         <SectionHeader
           label="Services"
-          title="What I take on"
-          description="Typical freelance asks — happy to scope something custom if it's adjacent."
+          title="What I can build"
+          description="The kinds of work I have built in school and side projects, and can take on in a team or as freelance."
         />
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

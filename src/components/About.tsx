@@ -10,8 +10,8 @@ export function About() {
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <SectionHeader
             label="About"
-            title="Mostly business systems, honestly"
-            description="Not landing pages for landing pages' sake — software that tracks sales, stock, or students."
+            title="Built on real requirements"
+            description="Software that tracks sales, stock, and students, built from school projects with real requirements."
           />
 
           <motion.div
@@ -23,13 +23,13 @@ export function About() {
           >
             <div className="space-y-5 text-[15px] leading-relaxed text-[#c3d1b4]">
               <p>
-                I&apos;m <span className="font-medium text-white">Jhon Kenneth Aguilar</span>, based in Legazpi. I got
-                into dev through school projects that had real requirements — a POS for a store, an LMS for rural
+                I&apos;m <span className="font-medium text-white">Jhon Kenneth Aguilar</span>, an IT student based in
+                Legazpi. I got into dev through projects with real requirements: a POS for a store, an LMS for rural
                 schools, APIs that had to match a database schema.
               </p>
               <p>
-                These days I freelance around that same lane: .NET backends, SQL Server, desktop POS, and hybrid mobile
-                when someone needs camera or offline access.
+                I&apos;m aiming for a junior full-stack role. My strongest side is .NET backends and SQL Server, and I also
+                build with Next.js, React, and hybrid mobile. I take on freelance work too.
               </p>
             </div>
           </motion.div>

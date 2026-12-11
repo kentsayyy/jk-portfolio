@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Download } from "lucide-react";
 import { site } from "@/lib/site";
 import { flagshipProjects, projects } from "@/lib/projects";
 import { scrollToSection } from "@/lib/scroll";
@@ -28,7 +28,7 @@ export function Hero() {
 
             <p className="text-lift text-sm font-semibold text-[#12353d]">{site.title}</p>
             <h1 className="text-lift mt-2 max-w-2xl font-[family-name:var(--font-instrument-serif)] text-[2.65rem] leading-[1.08] text-[#0b2530] md:text-[3.75rem]">
-              I build software for shops, stock rooms, and schools.
+              Full-stack apps that handle real business workflows.
             </h1>
             <p className="text-lift mt-6 max-w-xl text-[17px] font-medium leading-relaxed text-[#0f2f38]">{site.tagline}</p>
 
@@ -37,9 +37,10 @@ export function Hero() {
                 See my work
                 <ArrowRight size={16} />
               </button>
-              <Link href="/demo/pos" className="btn-secondary px-6 py-3">
-                Try the POS demo
-              </Link>
+              <a href={site.cv} download className="btn-secondary px-6 py-3">
+                <Download size={16} />
+                Download CV
+              </a>
             </div>
 
             <dl className="text-lift mt-12 flex gap-10 border-t border-[#0b2530]/25 pt-6">
