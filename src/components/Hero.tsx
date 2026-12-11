@@ -87,7 +87,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        <p className="text-lift pointer-events-none absolute bottom-8 left-6 text-xs font-medium tracking-wide text-[#0b2530] md:left-8">
+        <p className="pointer-events-none absolute bottom-6 left-6 text-xs font-medium tracking-wide text-[#f6fbe8] [text-shadow:0_1px_8px_rgba(4,24,12,0.9)] md:left-8">
           <span className="[@media(pointer:coarse)]:hidden">Move your cursor through the field</span>
           <span className="hidden [@media(pointer:coarse)]:inline">Drag a finger through the field</span>
         </p>
@@ -95,7 +95,7 @@ export function Hero() {
         <button
           type="button"
           onClick={() => scrollToSection("about")}
-          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[#0b2530] transition hover:text-black md:flex"
+          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[#f6fbe8] [text-shadow:0_1px_8px_rgba(4,24,12,0.9)] transition hover:text-white md:flex"
           aria-label="Scroll to about"
         >
           <span className="text-[10px] uppercase tracking-widest">Scroll</span>

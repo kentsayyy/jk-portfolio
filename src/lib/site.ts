@@ -5,7 +5,7 @@ export const site = {
     "I build POS, inventory, and admin software for small shops and schools around Bicol. Mostly .NET and SQL Server — sometimes mobile when the project needs it.",
   email: "kennethaguilar436@gmail.com",
   location: "Legazpi City, Philippines",
-  availability: "Taking freelance work",
+  availability: "Open to junior roles and freelance",
   social: {
     github: "https://github.com/kentsayyy",
     githubUsername: "kentsayyy",

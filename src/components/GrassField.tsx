@@ -15,6 +15,7 @@ const TRAIL = 8;
 
 const VERT = `
 attribute vec2 aPos;
+
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
@@ -79,7 +80,7 @@ vec4 cloudCluster(vec2 p, vec2 c, float R, float seed, float t) {
     }
   }
   float flatBottom = smoothstep(c.y - R * 0.42, c.y - R * 0.30, p.y);
-  float alpha = smoothstep(0.0, 0.10, best) * flatBottom;
+  float alpha = smoothstep(0.0, 0.055, best) * flatBottom;
 
   vec2 L = normalize(vec2(-0.55, 0.85));
   float lit = dot(nrm, L) * 0.5 + 0.5;
@@ -87,8 +88,8 @@ vec4 cloudCluster(vec2 p, vec2 c, float R, float seed, float t) {
   vec3 cShade = vec3(0.68, 0.83, 0.93);
   vec3 cMid = vec3(0.92, 0.96, 0.95);
   vec3 cWhite = vec3(1.0, 1.0, 0.94);
-  vec3 col = mix(cShade, cMid, smoothstep(0.28, 0.42, lit));
-  col = mix(col, cWhite, smoothstep(0.52, 0.66, lit));
+  vec3 col = mix(cShade, cMid, smoothstep(0.30, 0.36, lit));
+  col = mix(col, cWhite, smoothstep(0.54, 0.60, lit));
   return vec4(col, alpha);
 }
 
@@ -162,13 +163,16 @@ vec3 grassColor(vec2 uv, vec2 sp, float dy, float aspect, float t) {
     fine += vnoise((pw + dir * fi * 0.034) * 19.0 + 31.4);
   }
   broad = clamp((broad / 9.0 - 0.5) * 2.8 + 0.5, 0.0, 1.0);
-  fine = clamp((fine / 9.0 - 0.5) * 2.8 + 0.5, 0.0, 1.0);
+  fine = clamp((fine / 9.0 - 0.5) * 3.8 + 0.5, 0.0, 1.0);
 
   float patch = fbm(w * 0.28 + 7.0);
   float tone = broad * 0.46 + fine * 0.30 + patch * 0.42 - 0.12;
   float near = smoothstep(0.0, 0.22, dy);
   tone = mix(0.50, tone, 0.35 + 0.65 * near);
   tone += (wave - 0.5) * 0.20 * (0.4 + 0.6 * near) + lift * 0.12;
+  // Soft posterize: reads like gouache patches rather than a smooth gradient.
+  float q = floor(tone * 6.0) / 6.0;
+  tone = q + smoothstep(0.30, 0.70, fract(tone * 6.0)) / 6.0;
 
   vec3 c1 = vec3(0.24, 0.50, 0.16);
   vec3 c2 = vec3(0.42, 0.70, 0.18);
@@ -183,6 +187,35 @@ vec3 grassColor(vec2 uv, vec2 sp, float dy, float aspect, float t) {
   // Aerial haze toward the horizon.
   col = mix(col, vec3(0.62, 0.82, 0.46), smoothstep(0.14, 0.0, dy) * 0.55);
   return col;
+}
+
+/* ---------- foreground blades ---------- */
+
+vec4 bladeLayer(vec2 uv, vec2 sp, float n, float maxH, float seed, float t, float fade) {
+  float x = uv.x * n;
+  float id = floor(x);
+  float fx = fract(x) - 0.5;
+  float hgt = maxH * (0.45 + 0.55 * hash(vec2(id, seed))) * fade;
+  if (hgt < 0.002) return vec4(0.0);
+  float y = uv.y / hgt;
+  if (y > 1.0) return vec4(0.0);
+
+  float ph = hash(vec2(id, seed + 3.0)) * 6.283;
+  float gust = vnoise(vec2(sp.x * 0.7 - t * 0.45, seed));
+  float bend = sin(t * 2.0 + ph + sp.x * 3.0) * (0.10 + 0.14 * gust) + (gust - 0.4) * 0.30;
+
+  for (int i = 0; i < ${TRAIL}; i++) {
+    vec4 tr = uTrail[i];
+    vec2 d = vec2(sp.x - tr.x, (sp.y - tr.y) * 0.6);
+    float f = exp(-dot(d, d) * 14.0) * tr.z;
+    bend += (d.x / (abs(d.x) + 0.08)) * f * 0.28 + uTrailV[i].x * f * 0.25;
+  }
+  bend = clamp(bend, -0.26, 0.26);
+
+  float center = bend * y * y;
+  float halfW = 0.38 * (1.0 - y);
+  float m = smoothstep(halfW, halfW - 0.10, abs(fx - center));
+  return vec4(vec3(y), m);
 }
 
 void main() {
@@ -208,6 +241,15 @@ void main() {
     vec3 g = grassColor(uv, sp, max(dy, 0.0), aspect, t);
     vec3 s = skyColor(uv, sp, h, aspect, t);
     col = mix(s, g, smoothstep(-aa, aa, dy));
+  }
+
+  // Two rows of swaying blades along the bottom edge; they fade out as the page scrolls.
+  float fade = 1.0 - smoothstep(0.0, 0.55, uScroll);
+  if (fade > 0.0 && uv.y < 0.13) {
+    vec4 b1 = bladeLayer(uv, sp, 64.0, 0.075, 5.0, t, fade);
+    col = mix(col, mix(vec3(0.30, 0.58, 0.17), vec3(0.62, 0.82, 0.28), b1.r), b1.a);
+    vec4 b2 = bladeLayer(uv, sp, 38.0, 0.100, 11.0, t, fade);
+    col = mix(col, mix(vec3(0.17, 0.40, 0.11), vec3(0.48, 0.72, 0.21), b2.r), b2.a);
   }
 
   gl_FragColor = vec4(col, 1.0);
@@ -268,7 +310,7 @@ export function GrassField() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Render at a fraction of CSS pixels: faster, and the softness suits the painted look.
-    let scale = window.innerWidth < 700 ? 0.4 : 0.5;
+    let scale = window.innerWidth < 700 ? 0.45 : 0.62;
     const resize = () => {
       const w = Math.max(2, Math.floor(window.innerWidth * scale));
       const h = Math.max(2, Math.floor(window.innerHeight * scale));
