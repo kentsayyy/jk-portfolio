@@ -15,7 +15,7 @@ const iconMap = {
 
 export function Services() {
   return (
-    <section id="services" className="scroll-section border-y border-white/[0.05] bg-white/[0.01]">
+    <section id="services" className="scroll-section">
       <div className="section-pad">
         <SectionHeader
           label="Services"

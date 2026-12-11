@@ -20,7 +20,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0b1a0e",
+  themeColor: "#2b8cb8",
 };
 
 export const metadata: Metadata = {
@@ -42,12 +42,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${dmSans.variable} ${instrumentSerif.variable} h-full scroll-smooth`}>
-      <body className="min-h-full text-foreground antialiased">
+      <body className="min-h-full text-[#0b2530] antialiased">
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         <GrassField />
-        <div className="grass-scrim" aria-hidden />
         <MotionProvider>
           <Navbar />
           <main id="main">{children}</main>

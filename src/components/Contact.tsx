@@ -25,6 +25,7 @@ export function Contact() {
           <div className="grid lg:grid-cols-2">
             <div className="border-b border-white/[0.06] p-8 md:p-10 lg:border-b-0 lg:border-r">
               <SectionHeader
+                tone="light"
                 label="Contact"
                 title="Got a project?"
                 description="Send a short note — what you're building, timeline, budget range if you have one. I usually reply within a day or two."

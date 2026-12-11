@@ -48,13 +48,14 @@ export function Navbar() {
   };
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled || open ? "border-b border-white/[0.06] bg-[#0b1a0e]/92 backdrop-blur-md" : "bg-transparent",
-      )}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5 md:px-8">
+    <header className="fixed inset-x-0 top-3 z-50 px-3 md:px-6">
+      <div
+        className={cn(
+          "relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-white/15 bg-[#08262a]/75 backdrop-blur-md transition-shadow duration-300",
+          scrolled || open ? "shadow-[0_12px_32px_-12px_rgba(4,24,28,0.6)]" : "shadow-none",
+        )}
+      >
+      <div className="flex items-center justify-between px-4 py-2.5 md:px-6">
         <Link href="/" className="group flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-xs font-semibold text-[#d9f27a]">
             JK
@@ -114,7 +115,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden px-6 md:hidden"
+            className="overflow-hidden px-4 md:hidden"
           >
             <div className="flex flex-col gap-1 pb-5 pt-2">
               {links.map((link) => (
@@ -144,6 +145,7 @@ export function Navbar() {
         style={{ scaleX: progress }}
         className="absolute inset-x-0 bottom-0 h-px origin-left bg-[#d9f27a]/70"
       />
+      </div>
     </header>
   );
 }

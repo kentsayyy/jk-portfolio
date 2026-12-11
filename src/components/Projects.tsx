@@ -128,7 +128,7 @@ export function Projects() {
               ))}
             </div>
 
-            <div className="mt-14 border-t border-white/[0.06] pt-10">
+            <div className="mt-14 border-t border-[#0b2530]/20 pt-10">
               <p className="section-label mb-6">More</p>
               <div className="grid gap-5 md:grid-cols-2">
                 {supportingProjects.map((project) => (

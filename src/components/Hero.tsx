@@ -10,7 +10,6 @@ import { scrollToSection } from "@/lib/scroll";
 export function Hero() {
   return (
     <section className="relative flex min-h-[100dvh] items-center overflow-hidden pt-20">
-      <div className="hero-scrim" aria-hidden />
 
       <div className="section-pad relative w-full py-14 md:py-20">
         <div className="grid w-full gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
@@ -19,7 +18,7 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/8 bg-white/[0.03] px-3 py-1.5 text-xs text-[#c3d1b4]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#08262a]/75 px-3 py-1.5 text-xs text-[#dfe8d2] backdrop-blur-md">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d9f27a] opacity-40" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d9f27a]" />
@@ -27,11 +26,11 @@ export function Hero() {
               {site.availability} · {site.location}
             </div>
 
-            <p className="text-lift text-sm font-medium text-[#dfe8d2]">{site.title}</p>
-            <h1 className="text-lift mt-2 max-w-2xl font-[family-name:var(--font-instrument-serif)] text-[2.65rem] leading-[1.08] text-white md:text-[3.75rem]">
+            <p className="text-lift text-sm font-semibold text-[#12353d]">{site.title}</p>
+            <h1 className="text-lift mt-2 max-w-2xl font-[family-name:var(--font-instrument-serif)] text-[2.65rem] leading-[1.08] text-[#0b2530] md:text-[3.75rem]">
               I build software for shops, stock rooms, and schools.
             </h1>
-            <p className="text-lift mt-6 max-w-xl text-[17px] leading-relaxed text-[#dfe8d2]">{site.tagline}</p>
+            <p className="text-lift mt-6 max-w-xl text-[17px] font-medium leading-relaxed text-[#0f2f38]">{site.tagline}</p>
 
             <div className="mt-9 flex flex-wrap gap-3">
               <button type="button" onClick={() => scrollToSection("projects")} className="btn-primary px-6 py-3">
@@ -43,15 +42,15 @@ export function Hero() {
               </Link>
             </div>
 
-            <dl className="mt-12 flex gap-10 border-t border-white/[0.06] pt-6">
+            <dl className="text-lift mt-12 flex gap-10 border-t border-[#0b2530]/25 pt-6">
               {[
                 { value: projects.length, label: "projects" },
                 { value: projects.filter((p) => p.demoUrl).length, label: "browser demos" },
                 { value: projects.filter((p) => p.githubUrl).length, label: "public repos" },
               ].map((stat) => (
                 <div key={stat.label}>
-                  <dt className="text-xs text-[#a9bb98]">{stat.label}</dt>
-                  <dd className="mt-1 font-[family-name:var(--font-instrument-serif)] text-3xl text-white">
+                  <dt className="text-xs font-medium text-[#12353d]">{stat.label}</dt>
+                  <dd className="mt-1 font-[family-name:var(--font-instrument-serif)] text-3xl text-[#0b2530]">
                     {stat.value}
                   </dd>
                 </div>
@@ -88,7 +87,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        <p className="text-lift pointer-events-none absolute bottom-8 left-6 text-xs tracking-wide text-[#dfe8d2]/80 md:left-8">
+        <p className="text-lift pointer-events-none absolute bottom-8 left-6 text-xs font-medium tracking-wide text-[#0b2530] md:left-8">
           <span className="[@media(pointer:coarse)]:hidden">Move your cursor through the field</span>
           <span className="hidden [@media(pointer:coarse)]:inline">Drag a finger through the field</span>
         </p>
@@ -96,7 +95,7 @@ export function Hero() {
         <button
           type="button"
           onClick={() => scrollToSection("about")}
-          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[#a9bb98] transition hover:text-[#c3d1b4] md:flex"
+          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[#0b2530] transition hover:text-black md:flex"
           aria-label="Scroll to about"
         >
           <span className="text-[10px] uppercase tracking-widest">Scroll</span>

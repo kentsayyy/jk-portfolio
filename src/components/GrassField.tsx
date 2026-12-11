@@ -3,15 +3,15 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Full-screen painterly grass field, drawn in a single WebGL fragment shader.
- * - Streaks are noise smeared along a slowly changing flow field (brush-stroke look).
- * - Wind: travelling gusts bend the flow direction over time.
- * - Cursor / finger: a short wake of swirl + push + brighten points follows the pointer.
- * - Page darkens with scroll so text stays readable below the hero.
+ * Full-screen painted meadow, drawn in one WebGL fragment shader:
+ * - Sky with slowly billowing toon-shaded cumulus clouds.
+ * - A tilted grassy hill in perspective. Wind rolls visible waves of light across it,
+ *   blades fan and flutter, and the ridge line itself ripples.
+ * - The pointer (or a finger) parts the grass: swirl, push and a brighter wake.
+ * - Scrolling tips the camera down so the horizon leaves and the page sits on grass.
  */
 
 const TRAIL = 8;
-const FIELD_HEIGHT = 3.2; // field-space units across the viewport height (must match the shader)
 
 const VERT = `
 attribute vec2 aPos;
@@ -27,7 +27,6 @@ precision mediump float;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uDim;
 uniform float uScroll;
 uniform vec4 uTrail[${TRAIL}];
 uniform vec2 uTrailV[${TRAIL}];
@@ -60,32 +59,90 @@ float fbm(vec2 p) {
   return v;
 }
 
-void main() {
-  vec2 uv = gl_FragCoord.xy / uRes;
-  float aspect = uRes.x / uRes.y;
-  vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * ${FIELD_HEIGHT.toFixed(1)};
-  p.y -= uScroll * 0.5;
-  float t = uTime;
+/* ---------- clouds ---------- */
 
-  // Wind: a gust band travels across the field and bends the grass.
-  float gust = vnoise(vec2(p.x * 0.5 - t * 0.28, p.y * 0.45 + t * 0.05));
-  float sway = sin(t * 0.85 + p.x * 1.1 + p.y * 0.6 + gust * 4.0) * (0.14 + 0.22 * gust);
+// A cumulus built from overlapping round billows, each lit toward the sun like a toon cloud.
+vec4 cloudCluster(vec2 p, vec2 c, float R, float seed, float t) {
+  float best = -1.0;
+  vec2 nrm = vec2(0.0);
+  for (int i = 0; i < 9; i++) {
+    float fi = float(i);
+    vec2 off = vec2(hash(vec2(fi, seed)) - 0.5, hash(vec2(fi + 7.0, seed)) * 0.9 - 0.15) * R * vec2(1.55, 0.75);
+    float r = R * (0.42 + 0.50 * hash(vec2(fi * 3.1, seed + 2.0)));
+    off += vec2(sin(t * 0.21 + fi * 1.7), cos(t * 0.17 + fi * 1.3)) * 0.006;
+    vec2 q = p - (c + off);
+    float d = length(q) + (vnoise(q * 18.0 + fi * 5.0) - 0.5) * 0.012;
+    float f = 1.0 - d / r;
+    if (f > best) {
+      best = f;
+      nrm = q / r;
+    }
+  }
+  float flatBottom = smoothstep(c.y - R * 0.42, c.y - R * 0.30, p.y);
+  float alpha = smoothstep(0.0, 0.10, best) * flatBottom;
 
-  // Base flow direction: big slow swirls, like brush strokes in a painted field.
-  float base = 0.5 + fbm(p * 0.7 + vec2(0.0, t * 0.02)) * 3.2 + sway;
-  vec2 v = vec2(cos(base), sin(base));
+  vec2 L = normalize(vec2(-0.55, 0.85));
+  float lit = dot(nrm, L) * 0.5 + 0.5;
+  lit += (p.y - c.y) * 0.5 / R * 0.25 + 0.08;
+  vec3 cShade = vec3(0.68, 0.83, 0.93);
+  vec3 cMid = vec3(0.92, 0.96, 0.95);
+  vec3 cWhite = vec3(1.0, 1.0, 0.94);
+  vec3 col = mix(cShade, cMid, smoothstep(0.28, 0.42, lit));
+  col = mix(col, cWhite, smoothstep(0.52, 0.66, lit));
+  return vec4(col, alpha);
+}
 
-  // Pointer wake.
+vec3 skyColor(vec2 uv, vec2 sp, float h, float aspect, float t) {
+  float k = clamp((uv.y - h) / max(0.15, 1.0 - h), 0.0, 1.0);
+  vec3 low = vec3(0.52, 0.80, 0.93);
+  vec3 high = vec3(0.10, 0.45, 0.76);
+  vec3 col = mix(low, high, pow(k, 0.7));
+
+  vec2 c1 = vec2(aspect * 0.55 + sin(t * 0.05) * 0.03, 0.60);
+  if (length(sp - c1) < 0.55) {
+    vec4 cl = cloudCluster(sp, c1, 0.22, 1.0, t);
+    col = mix(col, cl.rgb, cl.a);
+  }
+  vec2 c2 = vec2(aspect * 0.90 + sin(t * 0.04 + 2.0) * 0.03, 0.62);
+  if (length(sp - c2) < 0.30) {
+    vec4 cl = cloudCluster(sp, c2, 0.11, 9.0, t);
+    col = mix(col, cl.rgb, cl.a);
+  }
+  vec2 c3 = vec2(aspect * 0.14 + sin(t * 0.03) * 0.03, 0.60);
+  if (length(sp - c3) < 0.26) {
+    vec4 cl = cloudCluster(sp, c3, 0.08, 17.0, t);
+    col = mix(col, cl.rgb, cl.a);
+  }
+  return col;
+}
+
+/* ---------- grass ---------- */
+
+vec3 grassColor(vec2 uv, vec2 sp, float dy, float aspect, float t) {
+  // Perspective ground plane. Past dy=0.62 (page scrolled onto the grass) it continues linearly
+  // instead of zooming in, so the blade scale stays the same all the way down the page.
+  float z = 1.0 / (min(dy, 0.62) * 2.4 + 0.16);
+  vec2 w = vec2((uv.x - 0.5) * aspect * z * 2.2, z * 1.2 - max(dy - 0.62, 0.0) * 1.05);
+
+  // Wind: a gust band rolls across the hill.
+  float gust = vnoise(vec2(w.x * 0.35 - t * 0.35, w.y * 0.5 + t * 0.05));
+  float wave = 0.5 + 0.5 * sin(dot(w, vec2(1.0, 0.22)) * 1.3 - t * 1.8 + fbm(w * 0.4) * 3.0);
+  float sway = sin(t * 1.1 + dot(w, vec2(1.0, 0.4)) * 1.3 + gust * 3.0) * (0.18 + 0.30 * gust);
+
+  float ang = 1.15 + (fbm(w * 0.25 + vec2(0.0, t * 0.012)) - 0.5) * 1.6 + sway + (wave - 0.5) * 1.3;
+  vec2 v = vec2(cos(ang), sin(ang));
+
+  // Pointer wake (screen space).
   vec2 disp = vec2(0.0);
   float lift = 0.0;
   for (int i = 0; i < ${TRAIL}; i++) {
     vec4 tr = uTrail[i];
-    vec2 d = p - tr.xy;
+    vec2 d = sp - tr.xy;
     float r2 = dot(d, d);
-    float f = exp(-r2 * 1.5) * tr.z;
-    vec2 away = d / (sqrt(r2) + 0.06);
+    float f = exp(-r2 * 16.0) * tr.z;
+    vec2 away = d / (sqrt(r2) + 0.03);
     vec2 tangent = vec2(-away.y, away.x);
-    v += tangent * f * 3.6 + away * f * 1.1 + uTrailV[i] * f * 1.8;
+    v += tangent * f * 3.0 + away * f * 1.1 + uTrailV[i] * f * 1.8;
     disp += uTrailV[i] * f * 0.35 + away * f * 0.10;
     lift += f;
   }
@@ -93,39 +150,65 @@ void main() {
 
   vec2 dir = normalize(v);
   vec2 perp = vec2(-dir.y, dir.x);
-  vec2 pp = p + disp;
-  // Blades flutter sideways as the gust passes.
-  pp += perp * sin(dot(pp, dir) * 3.2 + t * 1.6) * 0.016 * (0.4 + gust + lift);
+  vec2 pw = w + disp * z * 1.2;
+  // Each blade flutters at its own phase.
+  pw += perp * sin(dot(pw, dir) * 6.0 + t * 2.6) * 0.03 * (0.4 + wave + lift);
 
-  // Smear noise along the flow direction (cheap line-integral convolution).
   float broad = 0.0;
   float fine = 0.0;
   for (int i = -4; i <= 4; i++) {
     float fi = float(i);
-    broad += vnoise((pp + dir * fi * 0.062) * 20.0);
-    fine += vnoise((pp + dir * fi * 0.020) * 62.0 + 31.4);
+    broad += vnoise((pw + dir * fi * 0.10) * 6.5);
+    fine += vnoise((pw + dir * fi * 0.034) * 19.0 + 31.4);
   }
-  broad = clamp((broad / 9.0 - 0.5) * 2.7 + 0.5, 0.0, 1.0);
-  fine = clamp((fine / 9.0 - 0.5) * 2.7 + 0.5, 0.0, 1.0);
+  broad = clamp((broad / 9.0 - 0.5) * 2.8 + 0.5, 0.0, 1.0);
+  fine = clamp((fine / 9.0 - 0.5) * 2.8 + 0.5, 0.0, 1.0);
 
-  float patch = fbm(p * 0.55 + 7.0);
-  float tone = broad * 0.50 + fine * 0.32 + patch * 0.34 - 0.10;
-  tone += lift * 0.10;
+  float patch = fbm(w * 0.28 + 7.0);
+  float tone = broad * 0.46 + fine * 0.30 + patch * 0.42 - 0.12;
+  float near = smoothstep(0.0, 0.22, dy);
+  tone = mix(0.50, tone, 0.35 + 0.65 * near);
+  tone += (wave - 0.5) * 0.20 * (0.4 + 0.6 * near) + lift * 0.12;
 
-  vec3 c1 = vec3(0.040, 0.190, 0.065);
-  vec3 c2 = vec3(0.150, 0.440, 0.110);
-  vec3 c3 = vec3(0.400, 0.700, 0.160);
-  vec3 c4 = vec3(0.820, 0.880, 0.320);
+  vec3 c1 = vec3(0.24, 0.50, 0.16);
+  vec3 c2 = vec3(0.42, 0.70, 0.18);
+  vec3 c3 = vec3(0.68, 0.84, 0.28);
+  vec3 c4 = vec3(0.90, 0.94, 0.48);
 
-  vec3 col = mix(c1, c2, smoothstep(0.12, 0.52, tone));
-  col = mix(col, c3, smoothstep(0.50, 0.80, tone));
-  col = mix(col, c4, smoothstep(0.78, 1.00, tone) * 0.85);
-  col += vec3(0.11, 0.15, 0.02) * lift;
+  vec3 col = mix(c1, c2, smoothstep(0.18, 0.50, tone));
+  col = mix(col, c3, smoothstep(0.48, 0.74, tone));
+  col = mix(col, c4, smoothstep(0.76, 1.00, tone) * 0.8);
+  col += vec3(0.10, 0.12, 0.02) * lift;
 
-  // Darken for readability further down the page, plus a soft vignette.
-  col = mix(col, col * 0.30 + vec3(0.0, 0.012, 0.0), uDim);
-  float vig = length((uv - 0.5) * vec2(1.0, 0.9));
-  col *= 1.0 - 0.55 * pow(vig * 1.25, 2.2);
+  // Aerial haze toward the horizon.
+  col = mix(col, vec3(0.62, 0.82, 0.46), smoothstep(0.14, 0.0, dy) * 0.55);
+  return col;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float aspect = uRes.x / uRes.y;
+  vec2 sp = vec2(uv.x * aspect, uv.y);
+  float t = uTime;
+
+  // Tilted hill whose ridge ripples in the wind; scrolling tips the camera down.
+  float h = 0.50 + 0.075 * (uv.x - 0.5) + uScroll * 0.62;
+  h += sin(uv.x * 3.1 + 0.6) * 0.012;
+  float sx = uv.x * aspect * 90.0 + sin(t * 1.6 + uv.x * 6.0) * 2.0;
+  h += (vnoise(vec2(sx, 3.0)) - 0.5) * 0.010;
+
+  float aa = 1.5 / uRes.y;
+  float dy = h - uv.y;
+  vec3 col;
+  if (dy > aa) {
+    col = grassColor(uv, sp, dy, aspect, t);
+  } else if (dy < -aa) {
+    col = skyColor(uv, sp, h, aspect, t);
+  } else {
+    vec3 g = grassColor(uv, sp, max(dy, 0.0), aspect, t);
+    vec3 s = skyColor(uv, sp, h, aspect, t);
+    col = mix(s, g, smoothstep(-aa, aa, dy));
+  }
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -152,7 +235,7 @@ export function GrassField() {
     if (!canvas) return;
 
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
-    if (!gl) return; // CSS fallback gradient stays visible
+    if (!gl) return; // CSS fallback stays visible
 
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
@@ -178,7 +261,6 @@ export function GrassField() {
 
     const uRes = gl.getUniformLocation(program, "uRes");
     const uTime = gl.getUniformLocation(program, "uTime");
-    const uDim = gl.getUniformLocation(program, "uDim");
     const uScroll = gl.getUniformLocation(program, "uScroll");
     const uTrail = gl.getUniformLocation(program, "uTrail");
     const uTrailV = gl.getUniformLocation(program, "uTrailV");
@@ -198,7 +280,7 @@ export function GrassField() {
     };
     resize();
 
-    // Pointer state, in field space.
+    // Pointer state in aspect-corrected screen units (x: 0..aspect, y: 0..1).
     const trail = new Float32Array(TRAIL * 4);
     const trailV = new Float32Array(TRAIL * 2);
     const target = { x: 0.5, y: 0.5 };
@@ -206,11 +288,6 @@ export function GrassField() {
     let lastMove = -1e9;
     let frames = 0;
     let shiftTick = 0;
-
-    const toField = (ux: number, uy: number, scroll: number) => ({
-      x: (ux - 0.5) * (window.innerWidth / window.innerHeight) * FIELD_HEIGHT,
-      y: (uy - 0.5) * FIELD_HEIGHT - scroll * 0.5,
-    });
 
     const onPointer = (e: PointerEvent) => {
       target.x = e.clientX / window.innerWidth;
@@ -227,19 +304,18 @@ export function GrassField() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      const scrollNorm = window.scrollY / window.innerHeight;
-      const dim = Math.min(1, Math.max(0, scrollNorm * 0.9)) * 0.62 + 0.10;
+      const scrollNorm = Math.min(1.6, window.scrollY / window.innerHeight);
 
       if (!reduced) {
+        const aspect = window.innerWidth / window.innerHeight;
         const prevX = smooth.x;
         const prevY = smooth.y;
         smooth.x += (target.x - smooth.x) * 0.16;
         smooth.y += (target.y - smooth.y) * 0.16;
 
-        const aspect = window.innerWidth / window.innerHeight;
-        const vx = (smooth.x - prevX) * aspect * FIELD_HEIGHT * 14;
-        const vy = (smooth.y - prevY) * FIELD_HEIGHT * 14;
-        const speed = Math.min(1, Math.hypot(vx, vy));
+        const vx = (smooth.x - prevX) * aspect * 14;
+        const vy = (smooth.y - prevY) * 14;
+        const speed = Math.min(1, Math.hypot(vx, vy) * 2);
         const idleFor = now - lastMove;
         const presence = idleFor < 1800 ? 1 : Math.max(0, 1 - (idleFor - 1800) / 2500);
 
@@ -255,9 +331,8 @@ export function GrassField() {
             trailV[i * 2 + 1] = trailV[(i - 1) * 2 + 1] * 0.85;
           }
         }
-        const f = toField(smooth.x, smooth.y, scrollNorm);
-        trail[0] = f.x;
-        trail[1] = f.y;
+        trail[0] = smooth.x * aspect;
+        trail[1] = smooth.y;
         trail[2] = presence * (0.75 + 0.9 * speed);
         trailV[0] = Math.max(-1.5, Math.min(1.5, vx));
         trailV[1] = Math.max(-1.5, Math.min(1.5, vy));
@@ -265,7 +340,6 @@ export function GrassField() {
 
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, reduced ? 3.0 : (now - start) / 1000);
-      gl.uniform1f(uDim, dim);
       gl.uniform1f(uScroll, scrollNorm);
       gl.uniform4fv(uTrail, trail);
       gl.uniform2fv(uTrailV, trailV);
