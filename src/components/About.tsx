@@ -32,6 +32,13 @@ export function About() {
                 build with Next.js, React, and hybrid mobile. I take on freelance work too.
               </p>
             </div>
+            <ul className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5">
+              {["Legazpi City, PH", "UTC+8 · remote-friendly", "Open to junior roles", ".NET + SQL Server first"].map((fact) => (
+                <li key={fact} className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs text-[#dfe8d2]">
+                  {fact}
+                </li>
+              ))}
+            </ul>
           </motion.div>
         </div>
       </div>

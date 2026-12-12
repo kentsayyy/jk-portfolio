@@ -40,10 +40,6 @@ export function Contact() {
                   <Download size={16} />
                   Download CV
                 </a>
-                <button type="button" onClick={copyEmail} className="btn-secondary">
-                  {copied ? <Check size={16} className="text-[#d9f27a]" /> : <Copy size={16} />}
-                  <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
-                </button>
               </div>
             </div>
 
@@ -52,12 +48,21 @@ export function Contact() {
                 <div className="rounded-lg bg-[#d9f27a]/10 p-2.5 text-[#d9f27a]">
                   <Mail size={18} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs text-[#a9bb98]">Email</p>
-                  <a href={`mailto:${site.email}`} className="mt-0.5 block text-white hover:text-[#d9f27a]">
+                  <a href={`mailto:${site.email}`} className="mt-0.5 block break-all text-white hover:text-[#d9f27a]">
                     {site.email}
                   </a>
                 </div>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  aria-label={copied ? "Email address copied" : "Copy email address"}
+                  title="Copy email address"
+                  className="ml-auto shrink-0 rounded-lg p-2 text-[#a9bb98] transition hover:bg-white/10 hover:text-white"
+                >
+                  {copied ? <Check size={16} className="text-[#d9f27a]" /> : <Copy size={16} />}
+                </button>
               </div>
 
               <div className="flex items-start gap-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">

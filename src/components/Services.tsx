@@ -2,7 +2,9 @@
 
 import { motion } from "framer-motion";
 import { Boxes, GraduationCap, Server, Smartphone, Store } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { services } from "@/lib/site";
+import { scrollToSection } from "@/lib/scroll";
 import { SectionHeader } from "./SectionHeader";
 
 const iconMap = {
@@ -43,6 +45,27 @@ export function Services() {
               </motion.article>
             );
           })}
+
+          <motion.button
+            type="button"
+            onClick={() => scrollToSection("contact")}
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.35, delay: services.length * 0.04 }}
+            className="card-surface card-lift group flex flex-col justify-between border-[#d9f27a]/40 p-5 text-left"
+          >
+            <span>
+              <span className="block text-base font-medium text-white">Something else in mind?</span>
+              <span className="mt-2 block text-sm leading-relaxed text-[#a9bb98]">
+                If it is close to any of these, tell me what you are building and I will say honestly if I can help.
+              </span>
+            </span>
+            <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-[#d9f27a]">
+              Get in touch
+              <ArrowUpRight size={14} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
+          </motion.button>
         </div>
       </div>
     </section>

@@ -7,13 +7,15 @@ import { scrollToSection } from "@/lib/scroll";
 
 const footerLinks = [
   { id: "about", label: "About" },
+  { id: "services", label: "Services" },
   { id: "projects", label: "Work" },
+  { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
 ];
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.06] bg-[#08140a]">
+    <footer className="border-t border-white/10 bg-gradient-to-b from-[#0a2a14] to-[#06170c]">
       <div className="section-pad py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>

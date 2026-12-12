@@ -75,6 +75,17 @@ body {
   @apply mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#0b2530];
 }
 
+/* Headings that sit straight on the grass: cream text with a dark halo so they hold on any patch */
+.tone-grass {
+  text-shadow:
+    0 1px 2px rgba(3, 20, 10, 0.9),
+    0 0 18px rgba(3, 20, 10, 0.7);
+}
+
+.tone-grass .section-label {
+  @apply text-[#f1f8d8];
+}
+
 .tone-light .section-label {
   @apply text-[#d9f27a];
 }
