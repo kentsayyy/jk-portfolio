@@ -89,11 +89,11 @@ body {
 }
 
 .card-surface {
-  @apply rounded-2xl border border-white/[0.14] bg-[#08262a]/75 backdrop-blur-md transition duration-300;
+  @apply rounded-2xl border border-white/[0.14] bg-[#08262a]/90 transition duration-300;
 }
 
 .card-surface:hover {
-  @apply border-white/25 bg-[#0a2f33]/85;
+  @apply border-white/25 bg-[#0a2f33]/95;
 }
 
 .card-lift:hover {
@@ -111,7 +111,7 @@ body {
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#08262a]/70 px-5 py-2.5 text-sm text-white backdrop-blur-md transition hover:border-white/30 hover:bg-[#0a2f33]/85;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#08262a]/90 px-5 py-2.5 text-sm text-white transition hover:border-white/30 hover:bg-[#0a2f33]/95;
 }
 
 .skip-link {
@@ -133,7 +133,7 @@ body {
 }
 
 .chip {
-  @apply inline-flex items-center rounded-full border border-white/15 bg-[#08262a]/70 px-3.5 py-1.5 text-sm text-[#dfe8d2] backdrop-blur-md transition hover:border-white/30 hover:text-white;
+  @apply inline-flex items-center rounded-full border border-white/15 bg-[#08262a]/90 px-3.5 py-1.5 text-sm text-[#dfe8d2] transition hover:border-white/30 hover:text-white;
 }
 
 .chip[aria-pressed="true"] {

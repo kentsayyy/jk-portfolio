@@ -38,7 +38,7 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
         </header>
 
         {note ? (
-          <p className="mb-5 max-w-2xl rounded-xl border border-white/15 bg-[#08262a]/75 px-4 py-3 text-sm leading-relaxed text-[#dfe8d2] backdrop-blur-md">
+          <p className="mb-5 max-w-2xl rounded-xl border border-white/15 bg-[#08262a]/90 px-4 py-3 text-sm leading-relaxed text-[#dfe8d2]">
             {note}
           </p>
         ) : null}
@@ -46,7 +46,7 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
         {/* App window */}
         <div
           data-demo-frame
-          className="overflow-hidden rounded-2xl border border-white/20 bg-[#08262a]/80 shadow-[0_30px_60px_-30px_rgba(4,24,28,0.7)] backdrop-blur-md"
+          className="overflow-hidden rounded-2xl border border-white/20 bg-[#08262a]/90 shadow-[0_30px_60px_-30px_rgba(4,24,28,0.7)]"
         >
           <div className="flex items-center gap-2 border-b border-white/10 bg-black/20 px-4 py-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff6b5e]" />

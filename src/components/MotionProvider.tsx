@@ -2,7 +2,7 @@
 
 import { MotionConfig } from "framer-motion";
 
-// Respects the OS "reduce motion" setting for every framer-motion animation.
+// UI transitions are short fades and slides, so they always run; the background has its own pause button.
 export function MotionProvider({ children }: { children: React.ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return <MotionConfig reducedMotion="never">{children}</MotionConfig>;
 }

@@ -18,7 +18,7 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#08262a]/75 px-3 py-1.5 text-xs text-[#dfe8d2] backdrop-blur-md">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#08262a]/90 px-3 py-1.5 text-xs text-[#dfe8d2]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d9f27a] opacity-40" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d9f27a]" />
@@ -30,7 +30,7 @@ export function Hero() {
             <h1 className="text-lift mt-2 max-w-2xl font-[family-name:var(--font-instrument-serif)] text-[2.65rem] leading-[1.08] text-[#0b2530] md:text-[3.75rem]">
               Full-stack apps that handle real business workflows.
             </h1>
-            <p className="text-lift mt-6 max-w-xl text-[17px] font-medium leading-relaxed text-[#0f2f38]">{site.tagline}</p>
+            <p className="mt-6 max-w-xl rounded-2xl bg-[#08262a]/90 px-5 py-4 text-[16px] leading-relaxed text-[#e6efd8]">{site.tagline}</p>
 
             <div className="mt-9 flex flex-wrap gap-3">
               <button type="button" onClick={() => scrollToSection("projects")} className="btn-primary px-6 py-3">
@@ -43,15 +43,15 @@ export function Hero() {
               </a>
             </div>
 
-            <dl className="text-lift mt-12 flex gap-10 border-t border-[#0b2530]/25 pt-6">
+            <dl className="mt-8 inline-flex gap-10 rounded-2xl bg-[#08262a]/90 px-6 py-4">
               {[
                 { value: projects.length, label: "projects" },
                 { value: projects.filter((p) => p.demoUrl).length, label: "browser demos" },
                 { value: projects.filter((p) => p.githubUrl).length, label: "public repos" },
               ].map((stat) => (
                 <div key={stat.label}>
-                  <dt className="text-xs font-medium text-[#12353d]">{stat.label}</dt>
-                  <dd className="mt-1 font-[family-name:var(--font-instrument-serif)] text-3xl text-[#0b2530]">
+                  <dt className="text-xs font-medium text-[#a9bb98]">{stat.label}</dt>
+                  <dd className="mt-1 font-[family-name:var(--font-instrument-serif)] text-3xl text-white">
                     {stat.value}
                   </dd>
                 </div>

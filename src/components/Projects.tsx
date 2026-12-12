@@ -37,7 +37,7 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
           sizes="(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw"
           className="object-cover object-top transition duration-500 group-hover:scale-[1.03]"
         />
-        <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[11px] tracking-wide text-white/90 backdrop-blur-sm">
+        <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[11px] tracking-wide text-white/90">
           {String(number).padStart(2, "0")} · {project.category}
         </span>
       </div>

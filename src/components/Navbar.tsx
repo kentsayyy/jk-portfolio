@@ -51,7 +51,7 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-3 z-50 px-3 md:px-6">
       <div
         className={cn(
-          "relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-white/15 bg-[#08262a]/75 backdrop-blur-md transition-shadow duration-300",
+          "relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-white/15 bg-[#08262a]/90 transition-shadow duration-300",
           scrolled || open ? "shadow-[0_12px_32px_-12px_rgba(4,24,28,0.6)]" : "shadow-none",
         )}
       >

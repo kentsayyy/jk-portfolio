@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 
 /**
  * Real-time 3D meadow (three.js), not a texture:
@@ -11,7 +12,7 @@ import { useEffect, useRef } from "react";
  * - Toon-shaded cumulus sky; scrolling tips the camera down into the grass.
  */
 
-const TRAIL = 8;
+const TRAIL = 6;
 
 // ---------- shared GLSL ----------
 const COMMON = /* glsl */ `
@@ -194,6 +195,7 @@ void main() {
   float squash = 0.0;
   for (int i = 0; i < ${TRAIL}; i++) {
     vec4 tr = uTrail[i];
+    if (tr.z < 0.01) continue;
     vec2 d = b - tr.xy;
     float r = tr.w;
     float f = exp(-dot(d, d) / (r * r)) * tr.z;
@@ -359,6 +361,34 @@ function rng(seed: number) {
 
 export function GrassField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const motionRef = useRef(true);
+  const [motionOn, setMotionOn] = useState(true);
+
+  // Remembered choice only; the background animates by default, whatever the OS motion setting says.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        if (localStorage.getItem("grass-motion") === "off") {
+          motionRef.current = false;
+          setMotionOn(false);
+        }
+      } catch {
+        /* storage unavailable */
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const toggleMotion = () => {
+    const next = !motionOn;
+    motionRef.current = next;
+    setMotionOn(next);
+    try {
+      localStorage.setItem("grass-motion", next ? "on" : "off");
+    } catch {
+      /* storage unavailable */
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -372,16 +402,15 @@ export function GrassField() {
       if (disposed) return;
 
       const mobile = window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       let renderer: import("three").WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: false, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
       } catch {
         return; // CSS fallback stays visible
       }
 
-      let dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       renderer.setPixelRatio(dpr);
       renderer.setClearColor(0xa9d9ee);
 
@@ -435,7 +464,7 @@ export function GrassField() {
       // ---- blades ----
       const bladeBase = new THREE.BufferGeometry();
       const verts: number[] = [];
-      const levels = 5;
+      const levels = 4;
       for (let i = 0; i < levels; i++) {
         const y = i / levels;
         verts.push(-1, y, 0, 1, y, 0);
@@ -451,7 +480,7 @@ export function GrassField() {
       bladeBase.setIndex(idx);
       disposables.push(bladeBase);
 
-      const q0 = mobile ? 0.34 : 1;
+      const q0 = mobile ? 0.5 : 1;
       type Zone = {
         n: number;
         x: [number, number];
@@ -462,9 +491,9 @@ export function GrassField() {
         seed: number;
       };
       const zones: Zone[] = [
-        { n: 70000, x: [-9, 9], z: [-12, 5], h: [0.5, 1.0], w: [0.05, 0.085], scale: [1, 1], seed: 1 },
-        { n: 45000, x: [-24, 24], z: [-46, -11], h: [0.8, 1.4], w: [0.13, 0.2], scale: [1, 1], seed: 2 },
-        { n: 28000, x: [-70, 70], z: [-88, -40], h: [1.3, 2.1], w: [0.32, 0.5], scale: [1, 1], seed: 3 },
+        { n: 34000, x: [-9, 9], z: [-12, 5], h: [0.5, 1.0], w: [0.07, 0.115], scale: [1, 1], seed: 1 },
+        { n: 17000, x: [-24, 24], z: [-46, -11], h: [0.8, 1.4], w: [0.16, 0.25], scale: [1, 1], seed: 2 },
+        { n: 8000, x: [-70, 70], z: [-88, -40], h: [1.3, 2.1], w: [0.34, 0.52], scale: [1, 1], seed: 3 },
       ];
 
       const bladeGeos: { geo: import("three").InstancedBufferGeometry; max: number }[] = [];
@@ -585,14 +614,24 @@ export function GrassField() {
       let last = start;
       let raf = 0;
       let scrollSmooth = 0;
+      let simTime = 0;
       let frames = 0;
-      let slowFrames = 0;
-      let quality = 1;
+      let accum = 0;
+      let quality = mobile ? 0.7 : 0.55; // start light, ramp up if the device keeps up
+      let canGrow = true;
+      let lastKey = "";
+
+      const applyQuality = () => {
+        for (const g of bladeGeos) g.geo.instanceCount = Math.floor(g.max * quality);
+      };
+      applyQuality();
 
       const render = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        shared.uTime.value = reduced ? 4.0 : (now - start) / 1000;
+        const on = motionRef.current;
+        if (on) simTime += dt;
+        shared.uTime.value = simTime;
 
         // Scrolling tips the camera down into the grass.
         const scrollTarget = Math.min(1, window.scrollY / (window.innerHeight * 1.25));
@@ -606,7 +645,7 @@ export function GrassField() {
         camera.updateMatrixWorld();
         sky.position.copy(camera.position);
 
-        if (!reduced) {
+        if (on) {
           const idle = now - lastMove;
           const presence = idle < 1800 ? 1 : Math.max(0, 1 - (idle - 1800) / 2500);
           const hit = presence > 0 && ndc.x < 1.5 ? pickGround() : null;
@@ -639,50 +678,55 @@ export function GrassField() {
             haveHit = false;
             trailPos[0].z *= 0.85;
           }
+        } else {
+          for (const t of trailPos) t.z *= 0.8;
         }
 
-        renderer.render(scene, camera);
+        // Paused: only redraw when the camera actually moved (scroll / parallax).
+        const key = `${on}|${scrollSmooth.toFixed(4)}|${ndcSmooth.x.toFixed(3)}|${ndcSmooth.y.toFixed(3)}`;
+        if (on || key !== lastKey) {
+          renderer.render(scene, camera);
+          lastKey = key;
+        }
 
-        // If the device struggles, quietly thin the field, then drop resolution.
-        frames += 1;
-        if (dt > 0.032) slowFrames += 1;
-        if (frames % 90 === 0) {
-          if (slowFrames > 36) {
-            if (quality > 0.4) {
-              quality *= 0.78;
-              for (const g of bladeGeos) g.geo.instanceCount = Math.floor(g.max * quality);
-            } else if (dpr > 1) {
-              dpr = Math.max(1, dpr - 0.25);
-              renderer.setPixelRatio(dpr);
-              resize();
+        // Auto-tune to this device: thin the field when slow, fill it in while there is headroom.
+        if (on) {
+          frames += 1;
+          accum += dt;
+          if (frames === 45) {
+            const avg = (accum / frames) * 1000;
+            if (avg > 24) {
+              canGrow = false;
+              if (quality > 0.25) {
+                quality = Math.max(0.25, quality * 0.72);
+                applyQuality();
+              } else if (dpr > 0.75) {
+                dpr -= 0.25;
+                renderer.setPixelRatio(dpr);
+                resize();
+              }
+            } else if (avg < 18.5 && canGrow && quality < 1) {
+              quality = Math.min(1, quality * 1.3);
+              applyQuality();
             }
+            frames = 0;
+            accum = 0;
           }
-          slowFrames = 0;
         }
 
-        if (!reduced) raf = requestAnimationFrame(render);
+        raf = requestAnimationFrame(render);
       };
 
-      const onResize = () => {
-        resize();
-        if (reduced) render(performance.now());
-      };
-
-      window.addEventListener("resize", onResize);
-      if (!reduced) {
-        window.addEventListener("pointermove", onPointer, { passive: true });
-        window.addEventListener("pointerdown", onPointer, { passive: true });
-      } else {
-        window.addEventListener("scroll", onResize, { passive: true });
-      }
+      window.addEventListener("resize", resize);
+      window.addEventListener("pointermove", onPointer, { passive: true });
+      window.addEventListener("pointerdown", onPointer, { passive: true });
       raf = requestAnimationFrame(render);
 
       cleanup = () => {
         cancelAnimationFrame(raf);
-        window.removeEventListener("resize", onResize);
+        window.removeEventListener("resize", resize);
         window.removeEventListener("pointermove", onPointer);
         window.removeEventListener("pointerdown", onPointer);
-        window.removeEventListener("scroll", onResize);
         disposables.forEach((d) => d.dispose());
         renderer.dispose();
       };
@@ -694,5 +738,20 @@ export function GrassField() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden className="grass-canvas" />;
+  return (
+    <>
+      <canvas ref={canvasRef} aria-hidden className="grass-canvas" />
+      <button
+        type="button"
+        onClick={toggleMotion}
+        aria-pressed={!motionOn}
+        aria-label={motionOn ? "Pause background motion" : "Play background motion"}
+        title={motionOn ? "Pause background motion" : "Play background motion"}
+        className="btn-secondary fixed bottom-4 right-4 z-40 h-10 w-10 rounded-full"
+        style={{ padding: 0 }}
+      >
+        {motionOn ? <Pause size={16} /> : <Play size={16} />}
+      </button>
+    </>
+  );
 }
