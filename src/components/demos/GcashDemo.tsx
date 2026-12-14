@@ -42,7 +42,7 @@ export function GcashDemo() {
       <div className="mx-auto max-w-sm rounded-2xl border border-white/8 bg-gradient-to-b from-[#1e3a5f] to-[#102a17] p-6">
         <p className="text-sm text-sky-200">Available balance</p>
         <p className="mt-1 text-4xl font-medium text-white">₱{balance.toFixed(2)}</p>
-        <p className="mt-2 text-xs text-[#c3d1b4]">{msg}</p>
+        <p className="mt-2 text-xs text-frost">{msg}</p>
 
         <input
           value={amount}
@@ -53,7 +53,7 @@ export function GcashDemo() {
         />
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={cashIn} className="rounded-xl bg-[#d9f27a] py-2.5 text-sm font-medium text-[#14290f]">
+          <button type="button" onClick={cashIn} className="rounded-xl bg-leaf py-2.5 text-sm font-medium text-on-sun">
             Cash in
           </button>
           <button type="button" onClick={send} className="rounded-xl bg-white/10 py-2.5 text-sm text-white">

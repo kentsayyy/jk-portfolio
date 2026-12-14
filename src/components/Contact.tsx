@@ -45,12 +45,12 @@ export function Contact() {
 
             <div className="flex flex-col justify-center gap-4 p-8 md:p-10">
               <div className="flex items-start gap-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-                <div className="rounded-lg bg-[#d9f27a]/10 p-2.5 text-[#d9f27a]">
+                <div className="rounded-lg bg-leaf/10 p-2.5 text-leaf">
                   <Mail size={18} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-[#a9bb98]">Email</p>
-                  <a href={`mailto:${site.email}`} className="mt-0.5 block break-all text-white hover:text-[#d9f27a]">
+                  <p className="text-xs text-mist">Email</p>
+                  <a href={`mailto:${site.email}`} className="mt-0.5 block break-all text-white hover:text-leaf">
                     {site.email}
                   </a>
                 </div>
@@ -59,9 +59,9 @@ export function Contact() {
                   onClick={copyEmail}
                   aria-label={copied ? "Email address copied" : "Copy email address"}
                   title="Copy email address"
-                  className="ml-auto shrink-0 rounded-lg p-2 text-[#a9bb98] transition hover:bg-white/10 hover:text-white"
+                  className="ml-auto shrink-0 rounded-lg p-2 text-mist transition hover:bg-white/10 hover:text-white"
                 >
-                  {copied ? <Check size={16} className="text-[#d9f27a]" /> : <Copy size={16} />}
+                  {copied ? <Check size={16} className="text-leaf" /> : <Copy size={16} />}
                 </button>
               </div>
 
@@ -70,9 +70,9 @@ export function Contact() {
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#a9bb98]">Based in</p>
+                  <p className="text-xs text-mist">Based in</p>
                   <p className="mt-0.5 text-white">{site.location}</p>
-                  <p className="mt-1 text-xs text-[#a9bb98]">Remote-friendly · PH timezone (UTC+8)</p>
+                  <p className="mt-1 text-xs text-mist">Remote-friendly · PH timezone (UTC+8)</p>
                 </div>
               </div>
             </div>

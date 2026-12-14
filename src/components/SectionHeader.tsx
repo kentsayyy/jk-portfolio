@@ -12,15 +12,15 @@ export function SectionHeader({ label, title, description, className, tone = "gr
   return (
     <div data-section-anchor className={`${onGrass ? "tone-grass" : "tone-light"} ${className ?? ""}`}>
       {label ? (
-        <p data-section-label className={`section-label ${onGrass ? "text-[#f1f8d8]!" : ""}`}>
+        <p data-section-label className={`section-label ${onGrass ? "text-cream!" : ""}`}>
           {label}
         </p>
       ) : null}
-      <h2 className="font-[family-name:var(--font-instrument-serif)] text-3xl leading-tight text-[#f8fbe9] md:text-[2.35rem]">
+      <h2 className="h-section text-cream">
         {title}
       </h2>
       {description ? (
-        <p className="mt-4 max-w-xl text-[15px] font-medium leading-relaxed text-[#e6efd8]">{description}</p>
+        <p className="lede mt-4 max-w-xl font-medium text-frost">{description}</p>
       ) : null}
     </div>
   );

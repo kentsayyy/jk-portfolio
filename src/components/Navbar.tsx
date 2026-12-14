@@ -51,16 +51,16 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-3 z-50 px-3 md:px-6">
       <div
         className={cn(
-          "relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-white/15 bg-[#08262a]/90 transition-shadow duration-300",
+          "relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-white/15 bg-pine/90 transition-shadow duration-300",
           scrolled || open ? "shadow-[0_12px_32px_-12px_rgba(4,24,28,0.6)]" : "shadow-none",
         )}
       >
       <div className="flex items-center justify-between px-4 py-2.5 md:px-6">
         <Link href="/" className="group flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-xs font-semibold text-[#d9f27a]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-xs font-semibold text-leaf">
             JK
           </span>
-          <span className="text-sm font-medium text-white transition-colors group-hover:text-[#d9f27a]">
+          <span className="text-sm font-medium text-white transition-colors group-hover:text-leaf">
             Kenneth Aguilar
           </span>
         </Link>
@@ -74,7 +74,7 @@ export function Navbar() {
               aria-current={active === link.id ? "true" : undefined}
               className={cn(
                 "rounded-md px-3 py-2 text-sm transition",
-                active === link.id ? "bg-white/[0.06] text-white" : "text-[#c3d1b4] hover:text-white",
+                active === link.id ? "bg-white/[0.06] text-sun" : "text-frost hover:text-white",
               )}
             >
               {link.label}
@@ -87,7 +87,7 @@ export function Navbar() {
             href={site.social.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-1 rounded-md p-2 text-[#a9bb98] transition hover:bg-white/[0.06] hover:text-white"
+            className="ml-1 rounded-md p-2 text-mist transition hover:bg-white/[0.06] hover:text-white"
             aria-label="GitHub profile"
           >
             <GitHubIcon size={18} />
@@ -126,7 +126,7 @@ export function Navbar() {
                   aria-current={active === link.id ? "true" : undefined}
                   className={cn(
                     "rounded-md py-3.5 text-base",
-                    active === link.id ? "text-[#d9f27a]" : "text-[#c8d6b8]",
+                    active === link.id ? "text-sun" : "text-frost",
                   )}
                 >
                   {link.label}
@@ -143,7 +143,7 @@ export function Navbar() {
       <motion.div
         aria-hidden
         style={{ scaleX: progress }}
-        className="absolute inset-x-0 bottom-0 h-px origin-left bg-[#d9f27a]/70"
+        className="absolute inset-x-0 bottom-0 h-px origin-left bg-sun/80"
       />
       </div>
     </header>

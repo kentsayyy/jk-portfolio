@@ -18,19 +18,21 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#08262a]/90 px-3 py-1.5 text-xs text-[#dfe8d2]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-pine/90 px-3 py-1.5 text-xs text-frost">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d9f27a] opacity-40" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d9f27a]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf opacity-40" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-leaf" />
               </span>
               {site.availability} · {site.location}
             </div>
 
-            <p className="text-lift text-sm font-semibold text-[#12353d]">{site.title}</p>
-            <h1 className="text-lift mt-2 max-w-2xl font-[family-name:var(--font-instrument-serif)] text-[2.65rem] leading-[1.08] text-[#0b2530] md:text-[3.75rem]">
-              Full-stack apps that handle real business workflows.
+            <p className="text-lift font-mono text-[12px] font-medium uppercase tracking-[0.18em] text-ink-2">
+              {site.title} · Kenneth Aguilar
+            </p>
+            <h1 className="text-lift h-display mt-3 max-w-2xl text-ink">
+              Full-stack apps that handle <span className="mark">real business workflows.</span>
             </h1>
-            <p className="mt-6 max-w-xl rounded-2xl bg-[#08262a]/90 px-5 py-4 text-[16px] leading-relaxed text-[#e6efd8]">{site.tagline}</p>
+            <p className="mt-6 max-w-xl rounded-2xl bg-pine/90 px-5 py-4 text-[16px] leading-relaxed text-frost">{site.tagline}</p>
 
             <div className="mt-9 flex flex-wrap gap-3">
               <button type="button" onClick={() => scrollToSection("projects")} className="btn-primary px-6 py-3">
@@ -43,15 +45,15 @@ export function Hero() {
               </a>
             </div>
 
-            <dl className="mt-8 inline-flex gap-10 rounded-2xl bg-[#08262a]/90 px-6 py-4">
+            <dl className="mt-8 inline-flex gap-10 rounded-2xl bg-pine/90 px-6 py-4">
               {[
                 { value: projects.length, label: "projects" },
                 { value: projects.filter((p) => p.demoUrl).length, label: "browser demos" },
                 { value: projects.filter((p) => p.githubUrl).length, label: "public repos" },
               ].map((stat) => (
                 <div key={stat.label}>
-                  <dt className="text-xs font-medium text-[#a9bb98]">{stat.label}</dt>
-                  <dd className="mt-1 font-[family-name:var(--font-instrument-serif)] text-3xl text-white">
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-mist">{stat.label}</dt>
+                  <dd className="h-card mt-1 text-[1.9rem] text-sun">
                     {stat.value}
                   </dd>
                 </div>
@@ -65,7 +67,7 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="card-surface p-6 md:p-7"
           >
-            <p className="text-xs font-medium uppercase tracking-wider text-[#a9bb98]">Try it now</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-sun">Try it now</p>
             <ul className="mt-4 divide-y divide-white/[0.06]">
               {flagshipProjects.slice(0, 4).map((project) => (
                 <li key={project.slug}>
@@ -75,11 +77,11 @@ export function Hero() {
                   >
                     <span>
                       <span className="block text-sm font-medium text-white">{project.name}</span>
-                      <span className="mt-0.5 block text-sm text-[#a9bb98]">{project.tagline}</span>
+                      <span className="mt-0.5 block text-sm text-mist">{project.tagline}</span>
                     </span>
                     <ArrowRight
                       size={16}
-                      className="shrink-0 text-[#a9bb98] transition group-hover:translate-x-1 group-hover:text-[#d9f27a]"
+                      className="shrink-0 text-mist transition group-hover:translate-x-1 group-hover:text-leaf"
                     />
                   </Link>
                 </li>
@@ -88,7 +90,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        <p className="pointer-events-none absolute bottom-6 left-6 text-xs font-medium tracking-wide text-[#f6fbe8] [text-shadow:0_1px_8px_rgba(4,24,12,0.9)] md:left-8">
+        <p className="pointer-events-none absolute bottom-6 left-6 text-xs font-medium tracking-wide text-cream [text-shadow:0_1px_8px_rgba(4,24,12,0.9)] md:left-8">
           <span className="[@media(pointer:coarse)]:hidden">Move your cursor through the field</span>
           <span className="hidden [@media(pointer:coarse)]:inline">Drag a finger through the field</span>
         </p>
@@ -96,7 +98,7 @@ export function Hero() {
         <button
           type="button"
           onClick={() => scrollToSection("about")}
-          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[#f6fbe8] [text-shadow:0_1px_8px_rgba(4,24,12,0.9)] transition hover:text-white md:flex"
+          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-cream [text-shadow:0_1px_8px_rgba(4,24,12,0.9)] transition hover:text-white md:flex"
           aria-label="Scroll to about"
         >
           <span className="text-[10px] uppercase tracking-widest">Scroll</span>

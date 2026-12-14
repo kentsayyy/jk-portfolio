@@ -24,12 +24,12 @@ export function Skills() {
               transition={{ duration: 0.35, delay: index * 0.05 }}
               className="card-surface p-5"
             >
-              <h3 className="text-sm font-medium text-white">{group.label}</h3>
+              <h3 className="h-card text-[1.1rem] text-white">{group.label}</h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {group.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-1 text-sm text-[#c3d1b4]"
+                    className="rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-1 text-sm text-frost"
                   >
                     {skill}
                   </span>

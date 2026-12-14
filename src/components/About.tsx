@@ -19,9 +19,9 @@ export function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
-            className="card-surface border-l-2 border-l-[#d9f27a]/30 p-6 md:p-8"
+            className="card-surface border-l-2 border-l-leaf/30 p-6 md:p-8"
           >
-            <div className="space-y-5 text-[15px] leading-relaxed text-[#c3d1b4]">
+            <div className="space-y-5 text-[15px] leading-relaxed text-frost">
               <p>
                 I&apos;m <span className="font-medium text-white">Jhon Kenneth Aguilar</span>, an IT student based in
                 Legazpi. I got into dev through projects with real requirements: a POS for a store, an LMS for rural
@@ -34,7 +34,7 @@ export function About() {
             </div>
             <ul className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5">
               {["Legazpi City, PH", "UTC+8 · remote-friendly", "Open to junior roles", ".NET + SQL Server first"].map((fact) => (
-                <li key={fact} className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs text-[#dfe8d2]">
+                <li key={fact} className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs text-frost">
                   {fact}
                 </li>
               ))}

@@ -1,23 +1,40 @@
 @import "tailwindcss";
 
-/* Daytime meadow: bright sky and grass behind, deep teal glass cards in front */
+/*
+ * Meadow design system
+ *  sky   #2b8cb8  page base / fallback
+ *  ink   #0b2530  headings on sky and grass
+ *  pine  #08262a  glass cards that sit on top of the field
+ *  sun   #ffd166  golden-hour accent: primary action, active state, key numbers (use sparingly)
+ *  leaf  #d9f27a  fresh-grass accent: small marks, bullets, labels on dark
+ *  cream / frost / mist  text on dark: headings, body, secondary
+ */
 :root {
   --background: #2b8cb8;
   --foreground: #0b2530;
-  --muted: #2d4a4f;
-  --card: rgba(8, 38, 42, 0.74);
-  --card-border: rgba(255, 255, 255, 0.14);
-  --accent: #d9f27a;
-  --accent-dim: #8fb73a;
+}
+
+@theme {
+  --color-sky: #2b8cb8;
+  --color-ink: #0b2530;
+  --color-ink-2: #12353d;
+  --color-pine: #08262a;
+  --color-pine-2: #0a2f33;
+  --color-sun: #ffd166;
+  --color-sun-soft: #ffe39b;
+  --color-on-sun: #14290f;
+  --color-leaf: #d9f27a;
+  --color-cream: #fbfcee;
+  --color-frost: #dce7cf;
+  --color-mist: #aebf9d;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-dm-sans);
-  --font-display: var(--font-instrument-serif);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
 }
 
 html {
@@ -41,7 +58,10 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-feature-settings: "ss01", "cv11";
 }
 
 ::selection {
@@ -72,7 +92,7 @@ body {
 }
 
 .section-label {
-  @apply mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#0b2530];
+  @apply mb-4 inline-flex items-center gap-3 font-mono text-[11.5px] font-medium uppercase tracking-[0.18em] text-ink;
 }
 
 /* Headings that sit straight on the grass: cream text with a dark halo so they hold on any patch */
@@ -83,28 +103,28 @@ body {
 }
 
 .tone-grass .section-label {
-  @apply text-[#f1f8d8];
+  @apply text-cream;
 }
 
 .tone-light .section-label {
-  @apply text-[#d9f27a];
+  @apply text-leaf;
 }
 
 .section-label::before {
   content: "";
   display: block;
   height: 1px;
-  width: 1.5rem;
+  width: 2rem;
   background: currentColor;
   opacity: 0.6;
 }
 
 .card-surface {
-  @apply rounded-2xl border border-white/[0.14] bg-[#08262a]/90 transition duration-300;
+  @apply rounded-2xl border border-white/[0.14] bg-pine/90 transition duration-300;
 }
 
 .card-surface:hover {
-  @apply border-white/25 bg-[#0a2f33]/95;
+  @apply border-white/25 bg-pine-2/95;
 }
 
 .card-lift:hover {
@@ -113,16 +133,16 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(217, 242, 122, 0.6);
+  outline: 2px solid rgba(255, 209, 102, 0.9);
   outline-offset: 2px;
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#fff6c9] px-5 py-2.5 text-sm font-semibold text-[#14290f] shadow-[0_6px_20px_-8px_rgba(8,38,42,0.6)] transition hover:bg-white;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-sun px-5 py-2.5 text-sm font-semibold text-on-sun shadow-[0_8px_22px_-8px_rgba(8,38,42,0.65)] transition hover:-translate-y-px hover:bg-sun-soft;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#08262a]/90 px-5 py-2.5 text-sm text-white transition hover:border-white/30 hover:bg-[#0a2f33]/95;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-pine/90 px-5 py-2.5 text-sm text-white transition hover:border-white/30 hover:bg-pine-2/95;
 }
 
 .skip-link {
@@ -131,7 +151,7 @@ body {
   top: -4rem;
   z-index: 100;
   border-radius: 0.5rem;
-  background: #d9f27a;
+  background: #ffd166;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -144,9 +164,61 @@ body {
 }
 
 .chip {
-  @apply inline-flex items-center rounded-full border border-white/15 bg-[#08262a]/90 px-3.5 py-1.5 text-sm text-[#dfe8d2] transition hover:border-white/30 hover:text-white;
+  @apply inline-flex items-center rounded-full border border-white/15 bg-pine/90 px-3.5 py-1.5 text-sm text-frost transition hover:border-white/30 hover:text-white;
 }
 
 .chip[aria-pressed="true"] {
-  @apply border-[#fff6c9] bg-[#fff6c9] font-medium text-[#14290f];
+  @apply border-sun bg-sun font-medium text-on-sun;
+}
+
+/* ---------- type scale: one lockup per level so hierarchy reads at a glance ---------- */
+.h-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 650;
+  font-size: clamp(2.5rem, 5.6vw, 4.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-variation-settings: "SOFT" 70;
+}
+
+.h-page {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 650;
+  font-size: clamp(2.2rem, 4.8vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 70;
+}
+
+.h-section {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 650;
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 70;
+}
+
+.h-card {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variation-settings: "SOFT" 70;
+}
+
+.lede {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+/* Marker-pen highlight for the one phrase that matters in a headline */
+.mark {
+  font-style: italic;
+  padding: 0 0.1em;
+  background: linear-gradient(transparent 60%, rgba(255, 209, 102, 0.95) 60% 90%, transparent 90%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-shadow: none;
 }

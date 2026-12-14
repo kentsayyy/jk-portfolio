@@ -75,7 +75,7 @@ export function PosDemo() {
 
         <div className="grid gap-0 lg:grid-cols-[1.2fr_1fr]">
           <div className="border-b border-white/8 p-4 lg:border-b-0 lg:border-r">
-            <p className="mb-3 text-sm text-[#a9bb98]">Products</p>
+            <p className="mb-3 text-sm text-mist">Products</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {CATALOG.map((p) => (
                 <button
@@ -85,25 +85,25 @@ export function PosDemo() {
                   className="rounded-xl border border-white/8 bg-white/[0.02] p-3 text-left transition hover:border-teal-500/30 hover:bg-white/[0.04]"
                 >
                   <p className="text-sm font-medium text-white">{p.name}</p>
-                  <p className="mt-1 text-sm text-[#d9f27a]">₱{p.price}</p>
-                  <p className="text-xs text-[#a9bb98]">{p.stock} in stock</p>
+                  <p className="mt-1 text-sm text-leaf">₱{p.price}</p>
+                  <p className="text-xs text-mist">{p.stock} in stock</p>
                 </button>
               ))}
             </div>
           </div>
 
           <div className="flex flex-col p-4">
-            <p className="mb-3 text-sm text-[#a9bb98]">Cart</p>
+            <p className="mb-3 text-sm text-mist">Cart</p>
             <div className="flex-1 space-y-2">
               {cart.length === 0 ? (
-                <p className="text-sm text-[#a9bb98]">No items yet.</p>
+                <p className="text-sm text-mist">No items yet.</p>
               ) : (
                 cart.map((line) => (
                   <div
                     key={line.product.id}
                     className="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2 text-sm"
                   >
-                    <span className="text-[#dfe8d2]">
+                    <span className="text-frost">
                       {line.qty}× {line.product.name}
                     </span>
                     <span className="text-white">₱{line.product.price * line.qty}</span>
@@ -113,17 +113,17 @@ export function PosDemo() {
             </div>
             <div className="mt-4 border-t border-white/8 pt-4">
               <div className="flex justify-between text-sm">
-                <span className="text-[#c3d1b4]">Total</span>
+                <span className="text-frost">Total</span>
                 <span className="text-lg font-medium text-white">₱{total}</span>
               </div>
               <button
                 type="button"
                 onClick={checkout}
-                className="mt-3 w-full rounded-lg bg-[#d9f27a] py-2.5 text-sm font-medium text-[#14290f] hover:bg-[#eaffa0]"
+                className="mt-3 w-full rounded-lg bg-leaf py-2.5 text-sm font-medium text-on-sun hover:bg-sun-soft"
               >
                 Checkout
               </button>
-              <p className="mt-3 text-xs text-[#a9bb98]">{status}</p>
+              <p className="mt-3 text-xs text-mist">{status}</p>
             </div>
           </div>
         </div>

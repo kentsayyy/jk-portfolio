@@ -21,7 +21,7 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
       <div className="mx-auto max-w-5xl">
         <Link
           href="/#projects"
-          className="text-lift mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#0b2530] transition hover:text-black"
+          className="text-lift mb-8 inline-flex items-center gap-2 text-sm font-medium text-ink transition hover:text-black"
         >
           <ArrowLeft size={16} />
           Back to work
@@ -31,14 +31,14 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
           <p className="section-label">
             Live preview{project ? ` · ${project.category}` : ""}
           </p>
-          <h1 className="mt-2 font-[family-name:var(--font-instrument-serif)] text-3xl text-[#0b2530] md:text-5xl">
+          <h1 className="h-page mt-2 text-ink">
             {title}
           </h1>
-          <p className="mt-3 text-[15px] font-medium leading-relaxed text-[#0f2f38]">{subtitle}</p>
+          <p className="mt-3 text-[15px] font-medium leading-relaxed text-ink-2">{subtitle}</p>
         </header>
 
         {note ? (
-          <p className="mb-5 max-w-2xl rounded-xl border border-white/15 bg-[#08262a]/90 px-4 py-3 text-sm leading-relaxed text-[#dfe8d2]">
+          <p className="mb-5 max-w-2xl rounded-xl border border-white/15 bg-pine/90 px-4 py-3 text-sm leading-relaxed text-frost">
             {note}
           </p>
         ) : null}
@@ -46,13 +46,13 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
         {/* App window */}
         <div
           data-demo-frame
-          className="overflow-hidden rounded-2xl border border-white/20 bg-[#08262a]/90 shadow-[0_30px_60px_-30px_rgba(4,24,28,0.7)]"
+          className="overflow-hidden rounded-2xl border border-white/20 bg-pine/90 shadow-[0_30px_60px_-30px_rgba(4,24,28,0.7)]"
         >
           <div className="flex items-center gap-2 border-b border-white/10 bg-black/20 px-4 py-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff6b5e]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#ffc94a]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#5bd66b]" />
-            <span className="mx-auto truncate pr-12 text-xs text-[#a9bb98]">{title}</span>
+            <span className="mx-auto truncate pr-12 text-xs text-mist">{title}</span>
           </div>
           <div className="p-4 md:p-6">{children}</div>
         </div>
@@ -60,12 +60,12 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
         {project ? (
           <section className="mt-8 grid gap-5 md:grid-cols-[1.4fr_1fr]">
             <div className="card-surface p-6">
-              <p className="text-xs font-medium uppercase tracking-wider text-[#a9bb98]">About this project</p>
-              <p className="mt-3 text-[15px] leading-relaxed text-[#c8d6b8]">{project.story}</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-mist">About this project</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-frost">{project.story}</p>
               <ul className="mt-4 space-y-1.5">
                 {project.details.map((item) => (
-                  <li key={item} className="flex gap-2 text-sm text-[#a9bb98]">
-                    <span className="text-[#d9f27a]">·</span>
+                  <li key={item} className="flex gap-2 text-sm text-mist">
+                    <span className="text-leaf">·</span>
                     {item}
                   </li>
                 ))}
@@ -73,10 +73,10 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
             </div>
 
             <div className="card-surface flex flex-col p-6">
-              <p className="text-xs font-medium uppercase tracking-wider text-[#a9bb98]">Built with</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-mist">Built with</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {project.stack.map((tech) => (
-                  <span key={tech} className="rounded-md bg-white/[0.07] px-2.5 py-1 text-xs text-[#dfe8d2]">
+                  <span key={tech} className="rounded-md bg-white/[0.07] px-2.5 py-1 text-xs text-frost">
                     {tech}
                   </span>
                 ))}
@@ -100,18 +100,18 @@ export function DemoShell({ title, subtitle, note, children }: DemoShellProps) {
         {prev && next && prev.demoUrl && next.demoUrl ? (
           <nav className="mt-5 grid gap-5 sm:grid-cols-2" aria-label="Other demos">
             <Link href={prev.demoUrl} className="card-surface group flex items-center gap-4 p-5">
-              <ArrowLeft size={18} className="shrink-0 text-[#a9bb98] transition group-hover:-translate-x-1 group-hover:text-[#d9f27a]" />
+              <ArrowLeft size={18} className="shrink-0 text-mist transition group-hover:-translate-x-1 group-hover:text-leaf" />
               <span>
-                <span className="block text-xs text-[#a9bb98]">Previous</span>
+                <span className="block text-xs text-mist">Previous</span>
                 <span className="block text-sm font-medium text-white">{prev.name}</span>
               </span>
             </Link>
             <Link href={next.demoUrl} className="card-surface group flex items-center justify-end gap-4 p-5 text-right">
               <span>
-                <span className="block text-xs text-[#a9bb98]">Next</span>
+                <span className="block text-xs text-mist">Next</span>
                 <span className="block text-sm font-medium text-white">{next.name}</span>
               </span>
-              <ArrowRight size={18} className="shrink-0 text-[#a9bb98] transition group-hover:translate-x-1 group-hover:text-[#d9f27a]" />
+              <ArrowRight size={18} className="shrink-0 text-mist transition group-hover:translate-x-1 group-hover:text-leaf" />
             </Link>
           </nav>
         ) : null}

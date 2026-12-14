@@ -9,7 +9,7 @@ import { Pause, Play } from "lucide-react";
  * - Cloud shadows drift across the hill with the wind.
  * - Leaves tumble and spiral through the air along the same wind.
  * - The pointer (or a finger) is raycast onto the hill and parts the blades.
- * - Toon-shaded cumulus sky; scrolling tips the camera down into the grass.
+ * - Vanta-style fbm clouds (baked low-res) with a pointer-driven sun; scrolling tips the camera down into the grass.
  */
 
 const TRAIL = 6;
@@ -50,6 +50,109 @@ float cloudShadow(vec2 p, float t, vec2 wind) {
 `;
 
 // ---------- sky ----------
+// Clouds follow the Vanta.js "clouds" effect (fbm + ridged noise, after drift's 2D clouds).
+// They are baked into a small render target in (azimuth, elevation) space at ~24fps and then
+// sampled by the sky dome, so the expensive noise never runs per screen pixel.
+const AZ0 = -1.1;
+const AZ1 = 1.1;
+const EL0 = -0.15;
+const EL1 = 0.8;
+const MAP = `
+const float AZ0 = ${AZ0.toFixed(3)};
+const float AZ1 = ${AZ1.toFixed(3)};
+const float EL0 = ${EL0.toFixed(3)};
+const float EL1 = ${EL1.toFixed(3)};
+`;
+
+const BAKE_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+const BAKE_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform float uT;
+uniform vec3 uSky;
+uniform vec3 uCloud;
+uniform vec3 uShadow;
+${MAP}
+const mat2 M = mat2(1.6, 1.2, -1.2, 1.6);
+
+vec2 hash22(vec2 p) {
+  p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+}
+float snoise(vec2 p) {
+  const float K1 = 0.366025404;
+  const float K2 = 0.211324865;
+  vec2 i = floor(p + (p.x + p.y) * K1);
+  vec2 a = p - i + (i.x + i.y) * K2;
+  vec2 o = (a.x > a.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec2 b = a - o + K2;
+  vec2 c = a - 1.0 + 2.0 * K2;
+  vec3 h = max(0.5 - vec3(dot(a, a), dot(b, b), dot(c, c)), 0.0);
+  vec3 n = h * h * h * h * vec3(dot(a, hash22(i)), dot(b, hash22(i + o)), dot(c, hash22(i + 1.0)));
+  return dot(n, vec3(70.0));
+}
+float fbm(vec2 n) {
+  float total = 0.0;
+  float amp = 0.1;
+  for (int i = 0; i < 6; i++) { total += snoise(n) * amp; n = M * n; amp *= 0.4; }
+  return total;
+}
+
+void main() {
+  float az = mix(AZ0, AZ1, vUv.x);
+  float el = mix(EL0, EL1, vUv.y);
+  vec2 p = vec2(az, el) / 0.6 + vec2(1.8, 0.0);
+
+  const float scale = 1.1;
+  float time = uT * 0.04;
+  float q = fbm(p * scale * 0.5);
+
+  // ridged noise: the shape
+  float r = 0.0;
+  vec2 uv = p * scale - (q - time);
+  float w = 0.8;
+  for (int i = 0; i < 6; i++) { r += abs(w * snoise(uv)); uv = M * uv + time; w *= 0.7; }
+
+  // plain noise: the body
+  float f = 0.0;
+  uv = p * scale - (q - time);
+  w = 0.7;
+  for (int i = 0; i < 6; i++) { f += w * snoise(uv); uv = M * uv + time; w *= 0.6; }
+  f *= r + f;
+
+  // shading
+  float c = 0.0;
+  float t2 = uT * 0.08;
+  uv = p * scale * 2.0 - (q - t2);
+  w = 0.4;
+  for (int i = 0; i < 5; i++) { c += w * snoise(uv); uv = M * uv + t2; w *= 0.6; }
+  float c1 = 0.0;
+  float t3 = uT * 0.12;
+  uv = p * scale * 3.0 - (q - t3);
+  w = 0.4;
+  for (int i = 0; i < 5; i++) { c1 += abs(w * snoise(uv)); uv = M * uv + t3; w *= 0.6; }
+  c += c1;
+
+  float k = clamp(el / 0.7, 0.0, 1.0);
+  vec3 sky = mix(mix(uSky, vec3(1.0), 0.30), uSky * 0.92, pow(k, 0.7));
+
+  f = -0.05 + 8.0 * f * r;
+  float cover = clamp(f + c, 0.0, 1.0);
+  float shade = clamp(0.78 + 1.2 * c, 0.0, 1.0);
+  vec3 body = mix(uShadow, uCloud, smoothstep(0.15, 0.65, shade));
+  body = mix(body, vec3(1.0, 0.98, 0.94), smoothstep(0.7, 1.0, shade) * 0.35);
+
+  gl_FragColor = vec4(mix(sky, body, cover), cover);
+}
+`;
+
 const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
 void main() {
@@ -60,62 +163,33 @@ void main() {
 
 const SKY_FRAG = /* glsl */ `
 varying vec3 vDir;
-uniform float uTime;
-${COMMON}
-
-vec4 cloudCluster(vec2 p, vec2 c, float R, float seed, float t) {
-  float best = -1.0;
-  vec2 nrm = vec2(0.0);
-  for (int i = 0; i < 9; i++) {
-    float fi = float(i);
-    vec2 off = vec2(hash12(vec2(fi, seed)) - 0.5, hash12(vec2(fi + 7.0, seed)) * 0.9 - 0.15) * R * vec2(1.55, 0.75);
-    float r = R * (0.42 + 0.50 * hash12(vec2(fi * 3.1, seed + 2.0)));
-    off += vec2(sin(t * 0.21 + fi * 1.7), cos(t * 0.17 + fi * 1.3)) * 0.006;
-    vec2 q = p - (c + off);
-    float d = length(q) + (vnoise(q * 18.0 + fi * 5.0) - 0.5) * 0.012;
-    float f = 1.0 - d / r;
-    if (f > best) { best = f; nrm = q / r; }
-  }
-  float flatBottom = smoothstep(c.y - R * 0.42, c.y - R * 0.30, p.y);
-  float alpha = smoothstep(0.0, 0.055, best) * flatBottom;
-  vec2 L = normalize(vec2(-0.55, 0.85));
-  float lit = dot(nrm, L) * 0.5 + 0.5;
-  lit += (p.y - c.y) * 0.5 / R * 0.25 + 0.08;
-  vec3 cShade = vec3(0.68, 0.83, 0.93);
-  vec3 cMid = vec3(0.92, 0.96, 0.95);
-  vec3 cWhite = vec3(1.0, 1.0, 0.94);
-  vec3 col = mix(cShade, cMid, smoothstep(0.30, 0.36, lit));
-  col = mix(col, cWhite, smoothstep(0.54, 0.60, lit));
-  return vec4(col, alpha);
-}
-
+uniform sampler2D uClouds;
+uniform vec2 uSun;
+uniform vec3 uSunColor;
+uniform vec3 uGlare;
+uniform vec3 uSunlight;
+${MAP}
 void main() {
   vec3 d = normalize(vDir);
   float el = asin(clamp(d.y, -1.0, 1.0));
   float az = atan(d.x, -d.z);
-  float t = uTime;
+  vec2 uv = vec2((az - AZ0) / (AZ1 - AZ0), (el - EL0) / (EL1 - EL0));
+  vec4 tex = texture2D(uClouds, clamp(uv, 0.001, 0.999));
+  vec3 col = tex.rgb;
+  float mask = tex.a;
 
-  float k = clamp(el / 0.95, 0.0, 1.0);
-  vec3 low = vec3(0.66, 0.86, 0.93);
-  vec3 high = vec3(0.08, 0.44, 0.80);
-  vec3 col = mix(low, high, pow(k, 0.62));
+  vec2 dd = vec2((az - uSun.x) * cos(el), el - uSun.y);
+  float dist = length(dd);
+  float halo = exp(-dist * dist / 0.09);
+  float core = exp(-dist * dist / 0.006);
+  float disc = smoothstep(0.034, 0.012, dist);
 
-  vec2 p = vec2(az, el);
-  float drift = t * 0.004;
+  col = mix(col, uSunlight, halo * mask * 0.45);
+  col = mix(col, uGlare, halo * (1.0 - mask) * 0.40);
+  col = 1.0 - (1.0 - col) * (1.0 - uGlare * core * 0.55);
+  col = mix(col, vec3(1.0, 0.86, 0.6), disc * (1.0 - mask * 0.8));
 
-  vec2 c1 = vec2(0.14 + drift, 0.22);
-  if (length(p - c1) < 0.40) { vec4 cl = cloudCluster(p, c1, 0.15, 1.0, t); col = mix(col, cl.rgb, cl.a); }
-  vec2 c2 = vec2(0.66 + drift * 1.2, 0.17);
-  if (length(p - c2) < 0.25) { vec4 cl = cloudCluster(p, c2, 0.085, 9.0, t); col = mix(col, cl.rgb, cl.a); }
-  vec2 c3 = vec2(-0.40 + drift * 0.8, 0.19);
-  if (length(p - c3) < 0.25) { vec4 cl = cloudCluster(p, c3, 0.08, 17.0, t); col = mix(col, cl.rgb, cl.a); }
-  vec2 c4 = vec2(-0.98 + drift, 0.22);
-  if (length(p - c4) < 0.30) { vec4 cl = cloudCluster(p, c4, 0.10, 25.0, t); col = mix(col, cl.rgb, cl.a); }
-  vec2 c5 = vec2(1.20 + drift * 0.9, 0.20);
-  if (length(p - c5) < 0.28) { vec4 cl = cloudCluster(p, c5, 0.09, 33.0, t); col = mix(col, cl.rgb, cl.a); }
-  vec2 c6 = vec2(-0.05 + drift, 0.42);
-  if (length(p - c6) < 0.16) { vec4 cl = cloudCluster(p, c6, 0.05, 41.0, t); col = mix(col, cl.rgb, cl.a); }
-
+  col = mix(col, vec3(0.78, 0.90, 0.92), smoothstep(0.10, -0.03, el) * 0.85);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -431,12 +505,47 @@ export function GrassField() {
 
       const disposables: { dispose: () => void }[] = [];
 
-      // ---- sky ----
+      // ---- sky (Vanta clouds palette) ----
+      const hex = (h: number) => new THREE.Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
+      const cw = mobile ? 384 : 512;
+      const cloudRT = new THREE.WebGLRenderTarget(cw, cw / 2, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: false,
+      });
+      const bakeU = {
+        uT: { value: 0 },
+        uSky: { value: hex(0x68b8d7) },
+        uCloud: { value: hex(0xadc1de) },
+        uShadow: { value: hex(0x183850) },
+      };
+      const bakeGeo = new THREE.PlaneGeometry(2, 2);
+      const bakeMat = new THREE.ShaderMaterial({
+        vertexShader: BAKE_VERT,
+        fragmentShader: BAKE_FRAG,
+        uniforms: bakeU,
+        depthTest: false,
+        depthWrite: false,
+      });
+      const bakeMesh = new THREE.Mesh(bakeGeo, bakeMat);
+      bakeMesh.frustumCulled = false;
+      const bakeScene = new THREE.Scene();
+      bakeScene.add(bakeMesh);
+      const bakeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      disposables.push(cloudRT, bakeGeo, bakeMat);
+
+      const sunPos = { value: new THREE.Vector2(0.35, 0.3) };
       const skyGeo = new THREE.SphereGeometry(500, 32, 16);
       const skyMat = new THREE.ShaderMaterial({
         vertexShader: SKY_VERT,
         fragmentShader: SKY_FRAG,
-        uniforms: { uTime: shared.uTime },
+        uniforms: {
+          uClouds: { value: cloudRT.texture },
+          uSun: sunPos,
+          uSunColor: { value: hex(0xff9919) },
+          uGlare: { value: hex(0xff6633) },
+          uSunlight: { value: hex(0xff9933) },
+        },
         side: THREE.BackSide,
         depthWrite: false,
         depthTest: false,
@@ -446,6 +555,16 @@ export function GrassField() {
       sky.frustumCulled = false;
       scene.add(sky);
       disposables.push(skyGeo, skyMat);
+
+      let lastBake = -1e9;
+      let cloudInterval = 1000 / 24;
+      const bakeClouds = (now: number) => {
+        bakeU.uT.value = shared.uTime.value;
+        renderer.setRenderTarget(cloudRT);
+        renderer.render(bakeScene, bakeCam);
+        renderer.setRenderTarget(null);
+        lastBake = now;
+      };
 
       // ---- ground ----
       const groundGeo = new THREE.PlaneGeometry(400, 170, 200, 120);
@@ -644,6 +763,8 @@ export function GrassField() {
         camera.rotation.set(0.085 - s * 1.12, -ndcSmooth.x * 0.035, 0, "YXZ");
         camera.updateMatrixWorld();
         sky.position.copy(camera.position);
+        sunPos.value.set(0.35 + ndcSmooth.x * 0.3, 0.3 + ndcSmooth.y * 0.12);
+        if (now - lastBake > (on ? cloudInterval : 1e9) || lastBake < 0) bakeClouds(now);
 
         if (on) {
           const idle = now - lastMove;
@@ -697,6 +818,7 @@ export function GrassField() {
             const avg = (accum / frames) * 1000;
             if (avg > 24) {
               canGrow = false;
+              cloudInterval = Math.min(90, cloudInterval * 1.5);
               if (quality > 0.25) {
                 quality = Math.max(0.25, quality * 0.72);
                 applyQuality();

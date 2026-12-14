@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Instrument_Serif } from "next/font/google";
+import { DM_Mono, Figtree, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -7,16 +7,26 @@ import { GrassField } from "@/components/GrassField";
 import { MotionProvider } from "@/components/MotionProvider";
 import { site } from "@/lib/site";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+// Display: soft, warm serif with real personality (fits the painted meadow). Body: friendly geometric sans.
+// Mono: small labels and numbers.
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  axes: ["opsz", "SOFT"],
+  display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
-  weight: ["400"],
+  display: "swap",
+});
+
+const dmMono = DM_Mono({
+  variable: "--font-dm-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -41,8 +51,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${instrumentSerif.variable} h-full scroll-smooth`}>
-      <body className="min-h-full text-[#0b2530] antialiased">
+    <html lang="en" className={`${figtree.variable} ${fraunces.variable} ${dmMono.variable} h-full scroll-smooth`}>
+      <body className="min-h-full text-ink antialiased">
         <a href="#main" className="skip-link">
           Skip to content
         </a>

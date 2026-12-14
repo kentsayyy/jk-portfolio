@@ -55,7 +55,7 @@ export function ProductApiDemo() {
 
       <div className="overflow-x-auto rounded-xl border border-white/8">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/8 bg-white/[0.03] text-[#a9bb98]">
+          <thead className="border-b border-white/8 bg-white/[0.03] text-mist">
             <tr>
               <th className="p-3">ID</th>
               <th className="p-3">Name</th>
@@ -66,7 +66,7 @@ export function ProductApiDemo() {
           </thead>
           <tbody>
             {products.map((p) => (
-              <tr key={p.id} className="border-b border-white/5 text-[#dfe8d2]">
+              <tr key={p.id} className="border-b border-white/5 text-frost">
                 <td className="p-3">{p.id}</td>
                 <td className="p-3">{p.name}</td>
                 <td className="p-3">₱{p.price.toFixed(2)}</td>
