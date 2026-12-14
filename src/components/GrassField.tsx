@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Pause, Play } from "lucide-react";
 
 /**
@@ -438,6 +439,13 @@ export function GrassField() {
   const motionRef = useRef(true);
   const [motionOn, setMotionOn] = useState(true);
 
+  // Only the homepage gets the living field. Project pages hold a still frame so the demos stay readable.
+  const isHome = usePathname() === "/";
+  const calmRef = useRef(!isHome);
+  useEffect(() => {
+    calmRef.current = !isHome;
+  }, [isHome]);
+
   // Remembered choice only; the background animates by default, whatever the OS motion setting says.
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -748,17 +756,18 @@ export function GrassField() {
       const render = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        const on = motionRef.current;
+        const calm = calmRef.current;
+        const on = motionRef.current && !calm;
         if (on) simTime += dt;
         shared.uTime.value = simTime;
 
         // Scrolling tips the camera down into the grass.
-        const scrollTarget = Math.min(1, window.scrollY / (window.innerHeight * 1.25));
+        const scrollTarget = calm ? 0 : Math.min(1, window.scrollY / (window.innerHeight * 1.25));
         scrollSmooth += (scrollTarget - scrollSmooth) * 0.12;
         const s = scrollSmooth * scrollSmooth * (3 - 2 * scrollSmooth);
 
-        ndcSmooth.x += ((ndc.x > 1.5 ? 0 : ndc.x) - ndcSmooth.x) * 0.04;
-        ndcSmooth.y += ((ndc.y > 1.5 ? 0 : ndc.y) - ndcSmooth.y) * 0.04;
+        ndcSmooth.x += ((calm || ndc.x > 1.5 ? 0 : ndc.x) - ndcSmooth.x) * 0.04;
+        ndcSmooth.y += ((calm || ndc.y > 1.5 ? 0 : ndc.y) - ndcSmooth.y) * 0.04;
         camera.position.set(ndcSmooth.x * 0.35, 1.7 + s * 1.2 + ndcSmooth.y * 0.05, 3.0 - s * 2.2);
         camera.rotation.set(0.085 - s * 1.12, -ndcSmooth.x * 0.035, 0, "YXZ");
         camera.updateMatrixWorld();
@@ -863,6 +872,7 @@ export function GrassField() {
   return (
     <>
       <canvas ref={canvasRef} aria-hidden className="grass-canvas" />
+      {isHome && (
       <button
         type="button"
         onClick={toggleMotion}
@@ -874,6 +884,7 @@ export function GrassField() {
       >
         {motionOn ? <Pause size={16} /> : <Play size={16} />}
       </button>
+      )}
     </>
   );
 }
