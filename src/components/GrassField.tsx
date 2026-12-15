@@ -216,11 +216,11 @@ ${COMMON}
 void main() {
   float dist = length(vWorld - cameraPosition);
   float streak = vnoise(vWorld.xz * vec2(0.9, 0.35)) * 0.5 + vnoise(vWorld.xz * vec2(0.22, 0.09)) * 0.5;
-  vec3 soil = vec3(0.07, 0.20, 0.05);
-  vec3 turf = mix(vec3(0.20, 0.45, 0.10), vec3(0.42, 0.68, 0.17), streak);
+  vec3 soil = vec3(0.04, 0.08, 0.03);
+  vec3 turf = mix(vec3(0.10, 0.21, 0.05), vec3(0.19, 0.31, 0.08), streak);
   vec3 col = mix(soil, turf, smoothstep(1.5, 28.0, dist));
   col = mix(col, turf * 1.05, smoothstep(0.0, 0.4, streak) * 0.25);
-  col *= mix(1.0, 0.62, cloudShadow(vWorld.xz, uTime, uWind));
+  col *= mix(1.0, 0.76, cloudShadow(vWorld.xz, uTime, uWind));
   float fog = 1.0 - exp(-pow(dist * 0.0105, 1.6));
   col = mix(col, uFog, fog);
   gl_FragColor = vec4(col, 1.0);
@@ -242,6 +242,8 @@ varying float vLight;
 varying float vDist;
 varying float vShadow;
 varying float vSide;
+varying vec2 vFace;
+varying vec3 vWp;
 ${COMMON}
 
 void main() {
@@ -255,15 +257,15 @@ void main() {
   // Wind: a gust front travels along uWind; noise breaks it into patches.
   vec2 wd = uWind;
   vec2 sd = vec2(-wd.y, wd.x);
-  float travel = dot(b, wd) * 0.22 - uTime * 1.5;
+  float travel = dot(b, wd) * 0.22 - uTime * 1.1;
   float gust = vnoise(vec2(travel * 0.7, dot(b, sd) * 0.10 + uTime * 0.10));
   float wave = 0.5 + 0.5 * sin(travel + vnoise(b * 0.15) * 3.0);
-  float strength = clamp(0.22 + 0.80 * (gust * 0.7 + wave * 0.5), 0.0, 1.25);
+  float strength = clamp(0.20 + 0.60 * (gust * 0.7 + wave * 0.5), 0.0, 1.1);
 
-  float flutter = sin(uTime * (2.2 + aVar.z * 1.3) + aVar.z * 6.283 + b.x * 0.7) * 0.10;
+  float flutter = sin(uTime * (2.2 + aVar.z * 1.3) + aVar.z * 6.283 + b.x * 0.7) * 0.055;
   float t2 = t * t;
-  float bendLen = (strength * 0.78 + 0.10 + flutter * strength) * H * t2 * aVar.w;
-  float sway = sin(uTime * 1.7 + aVar.z * 6.283 + travel * 0.5) * 0.20 * strength * H * t2;
+  float bendLen = (strength * 0.5 + 0.08 + flutter * strength) * H * t2 * aVar.w;
+  float sway = sin(uTime * 1.7 + aVar.z * 6.283 + travel * 0.5) * 0.11 * strength * H * t2;
 
   // Pointer wake: blades are shoved away and flattened.
   vec2 push = vec2(0.0);
@@ -275,16 +277,20 @@ void main() {
     float r = tr.w;
     float f = exp(-dot(d, d) / (r * r)) * tr.z;
     vec2 away = d / (length(d) + 0.05);
-    push += away * f * H * 1.15 + uTrailV[i] * f * H * 0.9;
+    push += away * f * H * 0.85 + uTrailV[i] * f * H * 0.6;
     squash += f;
   }
   squash = clamp(squash, 0.0, 1.0);
 
-  vec2 disp = wd * bendLen + sd * sway + push * t2;
+  // Each blade rests with its own droop direction instead of standing ramrod straight.
+  float leanA = aVar.z * 6.2831 + aBase.z;
+  vec2 lean = vec2(cos(leanA), sin(leanA)) * (0.10 + 0.22 * aVar.y) * H * t2;
+
+  vec2 disp = wd * bendLen + sd * sway + lean + push * t2;
   float l = length(disp) / H;
   float yy = t * H * (1.0 - 0.5 * min(1.0, l * l)) * (1.0 - 0.35 * squash * t);
 
-  float taper = 1.0 - 0.78 * t;
+  float taper = 1.0 - 0.9 * pow(t, 1.5);
   vec2 face = vec2(cos(yaw), sin(yaw));
   vec3 wp = vec3(
     b.x + face.x * position.x * W * taper + disp.x,
@@ -298,6 +304,8 @@ void main() {
   vDist = length(wp - cameraPosition);
   vShadow = cloudShadow(b, uTime, wd);
   vSide = position.x;
+  vFace = face;
+  vWp = wp;
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
 `;
@@ -309,18 +317,40 @@ varying float vLight;
 varying float vDist;
 varying float vShadow;
 varying float vSide;
+varying vec2 vFace;
+varying vec3 vWp;
 uniform vec3 uFog;
 void main() {
-  vec3 root = vec3(0.06, 0.19, 0.05);
-  vec3 mid = mix(vec3(0.20, 0.46, 0.10), vec3(0.34, 0.60, 0.12), vTint);
-  vec3 tip = mix(vec3(0.56, 0.80, 0.22), vec3(0.84, 0.90, 0.36), vTint);
-  vec3 col = mix(root, mid, smoothstep(0.0, 0.45, vY));
-  col = mix(col, tip, smoothstep(0.35, 1.0, vY));
-  // Blades leaning with a gust catch more light.
-  col *= 0.88 + 0.32 * vLight * vY;
-  col += vec3(0.09, 0.11, 0.0) * vLight * vLight * vY;
-  col *= mix(1.0, 0.60, vShadow);
-  col *= 1.0 - 0.16 * abs(vSide);
+  // Natural meadow palette: deep olive roots, muted greens, a few straw-dry tips.
+  float dry = smoothstep(0.80, 0.98, fract(vTint * 7.31));
+  vec3 root = vec3(0.04, 0.09, 0.03);
+  vec3 mid = mix(vec3(0.13, 0.27, 0.06), vec3(0.20, 0.35, 0.08), vTint);
+  vec3 tip = mix(vec3(0.30, 0.46, 0.11), vec3(0.46, 0.55, 0.18), vTint);
+  vec3 straw = vec3(0.58, 0.52, 0.26);
+  vec3 base = mix(root, mid, smoothstep(0.0, 0.5, vY));
+  base = mix(base, tip, smoothstep(0.4, 1.0, vY));
+  base = mix(base, straw, dry * smoothstep(0.3, 1.0, vY) * 0.7);
+
+  // Sun sits low in front of the camera: blades are mostly backlit.
+  vec3 V = normalize(cameraPosition - vWp);
+  vec3 L = normalize(vec3(0.33, 0.30, -0.85));
+  vec3 n = vec3(-vFace.y, 0.0, vFace.x);
+  n *= sign(dot(n, V) + 1e-4);
+  n = normalize(n + vec3(0.0, 0.55, 0.0));
+  float diff = dot(n, L) * 0.5 + 0.5;
+  float ao = mix(0.30, 1.0, smoothstep(0.0, 0.6, vY));
+
+  vec3 col = base * (vec3(0.50, 0.60, 0.62) + vec3(1.0, 0.84, 0.62) * diff * 0.75) * ao * 1.25;
+
+  // Light shining through thin blade tips, stronger when a gust lays them over.
+  float back = pow(clamp(dot(-V, L), 0.0, 1.0), 2.0) * smoothstep(0.25, 1.0, vY) * (0.55 + 0.45 * clamp(vLight, 0.0, 1.0));
+  col += vec3(0.30, 0.34, 0.05) * back * base.g * 1.6;
+
+  vec3 H = normalize(L + V);
+  col += vec3(1.0, 0.92, 0.72) * pow(max(dot(n, H), 0.0), 24.0) * 0.10 * vY;
+
+  col *= 1.0 - 0.22 * smoothstep(0.0, 0.9, abs(vSide));
+  col *= mix(1.0, 0.74, vShadow);
   float fog = 1.0 - exp(-pow(vDist * 0.0105, 1.6));
   col = mix(col, uFog, fog);
   gl_FragColor = vec4(col, 1.0);
@@ -366,7 +396,7 @@ void main() {
     uTime * (1.7 + aSeed.w * 1.8) + aSeed.x * 11.0
   );
   mat3 R = rot(ang);
-  float size = 0.20 + 0.26 * aSeed.x;
+  float size = 0.14 + 0.16 * aSeed.x;
   vec3 local = vec3(position.x, position.y, 0.0) * size;
   vec3 wp = vec3(xz.x, y, xz.y) + R * local;
 
@@ -394,9 +424,9 @@ void main() {
   float a = smoothstep(hw, hw - 0.10, abs(s));
   if (a < 0.5 || vFade < 0.35) discard;
 
-  vec3 green = vec3(0.30, 0.58, 0.13);
-  vec3 dark = vec3(0.14, 0.40, 0.10);
-  vec3 gold = vec3(0.86, 0.74, 0.22);
+  vec3 green = vec3(0.24, 0.42, 0.10);
+  vec3 dark = vec3(0.12, 0.28, 0.08);
+  vec3 gold = vec3(0.62, 0.50, 0.18);
   vec3 col = vSeed < 0.55 ? mix(dark, green, vSeed * 1.8) : mix(green, gold, (vSeed - 0.55) * 2.2);
   float rib = smoothstep(0.07, 0.0, abs(s));
   float vein = smoothstep(0.55, 0.9, abs(sin((l * 9.0 - abs(s) * 3.5) * 3.14159))) * 0.12;
@@ -499,7 +529,7 @@ export function GrassField() {
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 700);
 
-      const fog = new THREE.Color(0.60, 0.80, 0.74);
+      const fog = new THREE.Color(0.66, 0.79, 0.80);
       const windDir = new THREE.Vector2(1.0, -0.28).normalize();
       const trailPos = Array.from({ length: TRAIL }, () => new THREE.Vector4(0, 0, 0, 2));
       const trailVel = Array.from({ length: TRAIL }, () => new THREE.Vector2());
@@ -591,7 +621,7 @@ export function GrassField() {
       // ---- blades ----
       const bladeBase = new THREE.BufferGeometry();
       const verts: number[] = [];
-      const levels = 4;
+      const levels = 5;
       for (let i = 0; i < levels; i++) {
         const y = i / levels;
         verts.push(-1, y, 0, 1, y, 0);
@@ -618,9 +648,9 @@ export function GrassField() {
         seed: number;
       };
       const zones: Zone[] = [
-        { n: 34000, x: [-9, 9], z: [-12, 5], h: [0.5, 1.0], w: [0.07, 0.115], scale: [1, 1], seed: 1 },
-        { n: 17000, x: [-24, 24], z: [-46, -11], h: [0.8, 1.4], w: [0.16, 0.25], scale: [1, 1], seed: 2 },
-        { n: 8000, x: [-70, 70], z: [-88, -40], h: [1.3, 2.1], w: [0.34, 0.52], scale: [1, 1], seed: 3 },
+        { n: 40000, x: [-9, 9], z: [-12, 5], h: [0.5, 1.0], w: [0.05, 0.085], scale: [1, 1], seed: 1 },
+        { n: 20000, x: [-24, 24], z: [-46, -11], h: [0.8, 1.4], w: [0.12, 0.19], scale: [1, 1], seed: 2 },
+        { n: 9000, x: [-70, 70], z: [-88, -40], h: [1.3, 2.1], w: [0.26, 0.40], scale: [1, 1], seed: 3 },
       ];
 
       const bladeGeos: { geo: import("three").InstancedBufferGeometry; max: number }[] = [];
@@ -666,7 +696,7 @@ export function GrassField() {
       }
 
       // ---- leaves ----
-      const leafCount = mobile ? 26 : 64;
+      const leafCount = mobile ? 14 : 30;
       const leafGeo = new THREE.InstancedBufferGeometry();
       const quad = new THREE.PlaneGeometry(1, 0.55);
       leafGeo.index = quad.index;
